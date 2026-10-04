@@ -1,6 +1,7 @@
 package io.github.scratchix.skyrat.client.core.module;
 
 import io.github.scratchix.skyrat.client.feature.qol.LowFireModule;
+import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,13 +9,10 @@ import java.util.List;
 
 /**
  * Central registry for all SkyRat modules.
- *
- * Feature modules should be registered here as they are implemented.
  */
 public final class ModuleManager {
 
     private static final List<Module> MODULES = new ArrayList<>();
-
     private static boolean initialized = false;
 
     private ModuleManager() {
@@ -26,6 +24,7 @@ public final class ModuleManager {
         }
 
         register(new LowFireModule());
+        register(new ToggleSprintModule());
 
         initialized = true;
     }
