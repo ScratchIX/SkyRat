@@ -3,6 +3,7 @@ package io.github.scratchix.skyrat.client.core.keybind;
 import io.github.scratchix.skyrat.client.SkyRatScreen;
 import io.github.scratchix.skyrat.client.core.config.ConfigManager;
 import io.github.scratchix.skyrat.client.core.module.Module;
+import io.github.scratchix.skyrat.client.core.module.ModuleManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
@@ -46,6 +47,10 @@ public final class KeybindManager {
         KEYBINDS.put(GUI_KEY_ID, guiKey);
         applySavedKeybind(GUI_KEY_ID);
 
+        for (Module module : ModuleManager.getModules()) {
+            registerModuleKeybind(module, GLFW.GLFW_KEY_UNKNOWN);
+        }
+
         KeybindPresetManager.initialize();
 
         ClientTickEvents.END_CLIENT_TICK.register(KeybindManager::onClientTick);
@@ -56,13 +61,23 @@ public final class KeybindManager {
     private static void onClientTick(MinecraftClient client) {
         KeyBinding guiKey = KEYBINDS.get(GUI_KEY_ID);
 
-        if (guiKey == null) {
-            return;
+        if (guiKey != null) {
+            while (guiKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new SkyRatScreen());
+                }
+            }
         }
 
-        while (guiKey.wasPressed()) {
-            if (client.currentScreen == null) {
-                client.setScreen(new SkyRatScreen());
+        for (Module module : ModuleManager.getModules()) {
+            KeyBinding keyBinding = KEYBINDS.get(getModuleKeyId(module.getName()));
+
+            if (keyBinding == null) {
+                continue;
+            }
+
+            while (keyBinding.wasPressed()) {
+                module.toggle();
             }
         }
     }
