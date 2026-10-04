@@ -4,6 +4,7 @@ import io.github.scratchix.skyrat.client.core.module.ModuleManager;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
 
 public final class LowFireHudRenderer {
@@ -31,7 +32,7 @@ public final class LowFireHudRenderer {
         );
     }
 
-    private static void render(DrawContext context, Object tickCounter) {
+    private static void render(DrawContext context, RenderTickCounter tickCounter) {
         if (!isEnabled()) {
             return;
         }
