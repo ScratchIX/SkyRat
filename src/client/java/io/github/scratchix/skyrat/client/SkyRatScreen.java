@@ -1,12 +1,15 @@
 package io.github.scratchix.skyrat.client;
 
+import io.github.scratchix.skyrat.client.core.keybind.KeybindManager;
 import io.github.scratchix.skyrat.client.core.module.Module;
 import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
 import io.github.scratchix.skyrat.client.core.module.ModuleManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +39,10 @@ public class SkyRatScreen extends Screen {
     };
 
     private final List<ButtonWidget> moduleButtons = new ArrayList<>();
+    private final List<ButtonWidget> keybindButtons = new ArrayList<>();
+
+    private Module listeningModule = null;
+    private long lastKeybindCheck = 0L;
 
     private int selectedCategory = 0;
 
@@ -83,6 +90,14 @@ public class SkyRatScreen extends Screen {
         }
 
         moduleButtons.clear();
+
+        for (ButtonWidget button : keybindButtons) {
+            this.remove(button);
+        }
+
+        keybindButtons.clear();
+        listeningModule = null;
+
         rebuildModuleButtons();
     }
 
@@ -122,6 +137,22 @@ public class SkyRatScreen extends Screen {
             toggleButton.setAlpha(0.0F);
             moduleButtons.add(toggleButton);
             this.addDrawableChild(toggleButton);
+
+            if (KeybindManager.hasKeybind(module)) {
+                ButtonWidget keybindButton = ButtonWidget.builder(
+                        Text.empty(),
+                        button -> startKeybindListening(module)
+                ).dimensions(
+                        panelX + panelWidth - 175,
+                        rowY,
+                        82,
+                        24
+                ).build();
+
+                keybindButton.setAlpha(0.0F);
+                keybindButtons.add(keybindButton);
+                this.addDrawableChild(keybindButton);
+            }
         }
     }
 
@@ -138,8 +169,15 @@ public class SkyRatScreen extends Screen {
         };
     }
 
+    private void startKeybindListening(Module module) {
+        listeningModule = module;
+        lastKeybindCheck = System.currentTimeMillis();
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        checkForKeybindInput();
+
         context.fill(0, 0, this.width, this.height, BACKGROUND);
         context.fill(0, 0, SIDEBAR_WIDTH, this.height, SIDEBAR);
         context.fill(SIDEBAR_WIDTH, 0, SIDEBAR_WIDTH + 1, this.height, BORDER);
@@ -324,6 +362,23 @@ public class SkyRatScreen extends Screen {
             int statusColor = module.isEnabled() ? GREEN : RED;
             String status = module.isEnabled() ? "ON" : "OFF";
 
+            if (KeybindManager.hasKeybind(module)) {
+                String keyName = getKeyName(
+                        KeybindManager.getKeyCode(
+                                KeybindManager.getModuleKeyId(module.getName())
+                        )
+                );
+
+                context.drawText(
+                        this.textRenderer,
+                        keyName,
+                        panelX + panelWidth - 153,
+                        rowY + 4,
+                        TEXT_SECONDARY,
+                        false
+                );
+            }
+
             context.drawText(
                     this.textRenderer,
                     status,
@@ -332,6 +387,124 @@ public class SkyRatScreen extends Screen {
                     statusColor,
                     true
             );
+        }
+
+        if (listeningModule != null) {
+            drawKeybindListeningOverlay(context);
+        }
+    }
+
+    private String getKeyName(int keyCode) {
+        if (keyCode == GLFW.GLFW_KEY_UNKNOWN) {
+            return "NONE";
+        }
+
+        String name = GLFW.glfwGetKeyName(keyCode, GLFW.glfwGetKeyScancode(keyCode));
+
+        if (name != null && !name.isBlank()) {
+            return name.toUpperCase();
+        }
+
+        return switch (keyCode) {
+            case GLFW.GLFW_KEY_SPACE -> "SPACE";
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
+            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
+            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-CTRL";
+            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-CTRL";
+            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
+            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
+            default -> "KEY";
+        };
+    }
+
+    private void drawKeybindListeningOverlay(DrawContext context) {
+        context.fill(
+                0,
+                0,
+                this.width,
+                this.height,
+                0xAA000000
+        );
+
+        int boxWidth = 280;
+        int boxHeight = 90;
+        int boxX = (this.width - boxWidth) / 2;
+        int boxY = (this.height - boxHeight) / 2;
+
+        drawPanel(context, boxX, boxY, boxWidth, boxHeight);
+
+        context.drawText(
+                this.textRenderer,
+                "Set Keybind",
+                boxX + 18,
+                boxY + 18,
+                TEXT,
+                true
+        );
+
+        context.drawText(
+                this.textRenderer,
+                listeningModule.getName(),
+                boxX + 18,
+                boxY + 38,
+                TEXT_SECONDARY,
+                false
+        );
+
+        context.drawText(
+                this.textRenderer,
+                "Press a key • Backspace = NONE • Esc = Cancel",
+                boxX + 18,
+                boxY + 58,
+                TEXT_MUTED,
+                false
+        );
+    }
+
+    private void checkForKeybindInput() {
+        if (listeningModule == null) {
+            return;
+        }
+
+        if (System.currentTimeMillis() - lastKeybindCheck < 150) {
+            return;
+        }
+
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (client.getWindow() == null) {
+            return;
+        }
+
+        long window = client.getWindow().getHandle();
+
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_ESCAPE) == GLFW.GLFW_PRESS) {
+            listeningModule = null;
+            return;
+        }
+
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_BACKSPACE) == GLFW.GLFW_PRESS) {
+            KeybindManager.bind(
+                    KeybindManager.getModuleKeyId(listeningModule.getName()),
+                    GLFW.GLFW_KEY_UNKNOWN
+            );
+            listeningModule = null;
+            return;
+        }
+
+        for (int key = GLFW.GLFW_KEY_SPACE; key <= GLFW.GLFW_KEY_LAST; key++) {
+            if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_BACKSPACE) {
+                continue;
+            }
+
+            if (GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS) {
+                KeybindManager.bind(
+                        KeybindManager.getModuleKeyId(listeningModule.getName()),
+                        key
+                );
+                listeningModule = null;
+                return;
+            }
         }
     }
 
