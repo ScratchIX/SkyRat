@@ -5,12 +5,6 @@ import io.github.scratchix.skyrat.client.core.config.ConfigManager;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Manages named keybind presets.
- *
- * Presets are persisted by ConfigManager and can later be exposed
- * directly through the SkyRat Settings GUI.
- */
 public final class KeybindPresetManager {
 
     private static final Map<String, KeybindPreset> PRESETS = new LinkedHashMap<>();
@@ -31,6 +25,10 @@ public final class KeybindPresetManager {
                     "Default",
                     ConfigManager.getKeybinds()
             ));
+
+            ConfigManager.getPresets().clear();
+            ConfigManager.getPresets().putAll(PRESETS);
+            ConfigManager.save();
         }
 
         initialized = true;
@@ -53,7 +51,11 @@ public final class KeybindPresetManager {
             return;
         }
 
-        KeybindPreset preset = new KeybindPreset(name, KeybindManager.getCurrentKeybinds());
+        KeybindPreset preset = new KeybindPreset(
+                name,
+                KeybindManager.getCurrentKeybinds()
+        );
+
         PRESETS.put(name, preset);
 
         ConfigManager.getPresets().clear();
