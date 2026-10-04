@@ -3,6 +3,7 @@ package io.github.scratchix.skyrat.client.feature.qol;
 import io.github.scratchix.skyrat.client.core.module.ModuleManager;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
@@ -46,6 +47,7 @@ public final class LowFireHudRenderer {
             Identifier texture = ((x / TILE_SIZE) & 1) == 0 ? FIRE_0 : FIRE_1;
 
             context.drawTexture(
+                    RenderPipelines.GUI_TEXTURED,
                     texture,
                     x,
                     top,
@@ -58,6 +60,7 @@ public final class LowFireHudRenderer {
             );
 
             context.drawTexture(
+                    RenderPipelines.GUI_TEXTURED,
                     texture,
                     x,
                     top + TILE_SIZE,
