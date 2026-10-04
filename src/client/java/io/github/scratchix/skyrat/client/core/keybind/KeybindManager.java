@@ -23,7 +23,14 @@ public final class KeybindManager {
     private static final KeyBinding.Category CATEGORY =
             new KeyBinding.Category(Identifier.of("skyrat", "keybinds"));
 
+    /*
+     * Only the SkyRat GUI key uses Minecraft's normal KeyBinding system.
+     * Module keybinds are handled manually so they do not appear in
+     * Minecraft's Controls menu.
+     */
     private static final Map<String, KeyBinding> KEYBINDS = new LinkedHashMap<>();
+    private static final Map<String, Integer> SKYRAT_KEYBINDS = new LinkedHashMap<>();
+    private static final Map<String, Boolean> PREVIOUS_KEY_STATE = new LinkedHashMap<>();
 
     private static boolean initialized = false;
 
@@ -48,17 +55,26 @@ public final class KeybindManager {
         applySavedKeybind(GUI_KEY_ID);
 
         for (Module module : ModuleManager.getModules()) {
-            registerModuleKeybind(module, GLFW.GLFW_KEY_UNKNOWN);
+            if (module.hasKeybind()) {
+                registerModuleKeybind(module);
+            }
         }
 
         KeybindPresetManager.initialize();
 
-        ClientTickEvents.END_CLIENT_TICK.register(KeybindManager::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(
+                KeybindManager::onClientTick
+        );
 
         initialized = true;
     }
 
     private static void onClientTick(MinecraftClient client) {
+
+        if (client.getWindow() == null) {
+            return;
+        }
+
         KeyBinding guiKey = KEYBINDS.get(GUI_KEY_ID);
 
         if (guiKey != null) {
@@ -70,61 +86,108 @@ public final class KeybindManager {
         }
 
         for (Module module : ModuleManager.getModules()) {
-            KeyBinding keyBinding = KEYBINDS.get(getModuleKeyId(module.getName()));
 
-            if (keyBinding == null) {
+            if (!module.hasKeybind()) {
                 continue;
             }
 
-            while (keyBinding.wasPressed()) {
+            String id = getModuleKeyId(module.getName());
+
+            int keyCode = SKYRAT_KEYBINDS.getOrDefault(
+                    id,
+                    GLFW.GLFW_KEY_UNKNOWN
+            );
+
+            if (keyCode == GLFW.GLFW_KEY_UNKNOWN) {
+                PREVIOUS_KEY_STATE.put(id, false);
+                continue;
+            }
+
+            boolean pressed = InputUtil.isKeyPressed(
+                    client.getWindow(),
+                    keyCode
+            );
+
+            boolean previousPressed =
+                    PREVIOUS_KEY_STATE.getOrDefault(id, false);
+
+            if (pressed && !previousPressed) {
                 module.toggle();
             }
+
+            PREVIOUS_KEY_STATE.put(id, pressed);
         }
     }
 
-    public static void registerModuleKeybind(Module module, int defaultKey) {
-        if (module == null) {
+    private static void registerModuleKeybind(Module module) {
+        if (module == null || !module.hasKeybind()) {
             return;
         }
 
         String id = getModuleKeyId(module.getName());
 
-        if (KEYBINDS.containsKey(id)) {
+        if (SKYRAT_KEYBINDS.containsKey(id)) {
             return;
         }
 
-        KeyBinding keyBinding = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding(
-                        id,
-                        InputUtil.Type.KEYSYM,
-                        defaultKey,
-                        CATEGORY
-                )
-        );
+        int defaultKey = module.getDefaultKeybind();
 
-        KEYBINDS.put(id, keyBinding);
-        applySavedKeybind(id);
+        SKYRAT_KEYBINDS.put(id, defaultKey);
+        PREVIOUS_KEY_STATE.put(id, false);
+
+        applySavedModuleKeybind(id, defaultKey);
     }
 
     public static void bind(String id, int keyCode) {
-        KeyBinding keyBinding = KEYBINDS.get(id);
-
-        if (keyBinding == null) {
+        if (id == null) {
             return;
         }
 
-        keyBinding.setBoundKey(InputUtil.Type.KEYSYM.createFromCode(keyCode));
-        ConfigManager.setKeybind(id, keyCode);
+        if (GUI_KEY_ID.equals(id)) {
+
+            KeyBinding keyBinding = KEYBINDS.get(id);
+
+            if (keyBinding == null) {
+                return;
+            }
+
+            keyBinding.setBoundKey(
+                    InputUtil.Type.KEYSYM.createFromCode(keyCode)
+            );
+
+            ConfigManager.setKeybind(id, keyCode);
+            return;
+        }
+
+        if (!SKYRAT_KEYBINDS.containsKey(id)) {
+            return;
+        }
+
+        SKYRAT_KEYBINDS.put(id, keyCode);
+        PREVIOUS_KEY_STATE.put(id, false);
+
+        ConfigManager.getKeybinds().put(id, keyCode);
+        ConfigManager.save();
     }
 
     public static int getKeyCode(String id) {
-        KeyBinding keyBinding = KEYBINDS.get(id);
 
-        if (keyBinding == null) {
-            return GLFW.GLFW_KEY_UNKNOWN;
+        if (GUI_KEY_ID.equals(id)) {
+            KeyBinding keyBinding = KEYBINDS.get(id);
+
+            if (keyBinding == null) {
+                return GLFW.GLFW_KEY_UNKNOWN;
+            }
+
+            return KeyBindingHelper
+                    .getBoundKeyOf(keyBinding)
+                    .getCode();
         }
 
-        return KeyBindingHelper.getBoundKeyOf(keyBinding).getCode();
+        return SKYRAT_KEYBINDS.getOrDefault(
+                id,
+                GLFW.GLFW_KEY_UNKNOWN
+        );
     }
 
     public static KeyBinding getKeyBinding(String id) {
@@ -134,12 +197,18 @@ public final class KeybindManager {
     public static Map<String, Integer> getCurrentKeybinds() {
         Map<String, Integer> result = new LinkedHashMap<>();
 
-        for (Map.Entry<String, KeyBinding> entry : KEYBINDS.entrySet()) {
+        KeyBinding guiKey = KEYBINDS.get(GUI_KEY_ID);
+
+        if (guiKey != null) {
             result.put(
-                    entry.getKey(),
-                    KeyBindingHelper.getBoundKeyOf(entry.getValue()).getCode()
+                    GUI_KEY_ID,
+                    KeyBindingHelper
+                            .getBoundKeyOf(guiKey)
+                            .getCode()
             );
         }
+
+        result.putAll(SKYRAT_KEYBINDS);
 
         return result;
     }
@@ -150,27 +219,53 @@ public final class KeybindManager {
         }
 
         for (Map.Entry<String, Integer> entry : keybinds.entrySet()) {
-            KeyBinding keyBinding = KEYBINDS.get(entry.getKey());
 
-            if (keyBinding != null && entry.getValue() != null) {
-                keyBinding.setBoundKey(
-                        InputUtil.Type.KEYSYM.createFromCode(entry.getValue())
-                );
-                ConfigManager.getKeybinds().put(entry.getKey(), entry.getValue());
+            if (entry.getValue() == null) {
+                continue;
             }
+
+            String id = entry.getKey();
+            int keyCode = entry.getValue();
+
+            if (GUI_KEY_ID.equals(id)) {
+
+                KeyBinding keyBinding = KEYBINDS.get(id);
+
+                if (keyBinding != null) {
+                    keyBinding.setBoundKey(
+                            InputUtil.Type.KEYSYM.createFromCode(
+                                    keyCode
+                            )
+                    );
+                }
+
+            } else if (SKYRAT_KEYBINDS.containsKey(id)) {
+
+                SKYRAT_KEYBINDS.put(id, keyCode);
+                PREVIOUS_KEY_STATE.put(id, false);
+            }
+
+            ConfigManager.getKeybinds().put(id, keyCode);
         }
 
         ConfigManager.save();
     }
 
     public static String getModuleKeyId(String moduleName) {
-        return "skyrat.module." + moduleName
+        return "skyrat.module."
+                + moduleName
                 .toLowerCase()
                 .replace(' ', '_');
     }
 
+    public static boolean hasKeybind(Module module) {
+        return module != null && module.hasKeybind();
+    }
+
     private static void applySavedKeybind(String id) {
-        Integer savedKey = ConfigManager.getKeybinds().get(id);
+
+        Integer savedKey =
+                ConfigManager.getKeybinds().get(id);
 
         if (savedKey == null) {
             return;
@@ -180,8 +275,27 @@ public final class KeybindManager {
 
         if (keyBinding != null) {
             keyBinding.setBoundKey(
-                    InputUtil.Type.KEYSYM.createFromCode(savedKey)
+                    InputUtil.Type.KEYSYM.createFromCode(
+                            savedKey
+                    )
             );
         }
+    }
+
+    private static void applySavedModuleKeybind(
+            String id,
+            int defaultKey
+    ) {
+
+        Integer savedKey =
+                ConfigManager.getKeybinds().get(id);
+
+        if (savedKey != null) {
+            SKYRAT_KEYBINDS.put(id, savedKey);
+        } else {
+            SKYRAT_KEYBINDS.put(id, defaultKey);
+        }
+
+        PREVIOUS_KEY_STATE.put(id, false);
     }
 }
