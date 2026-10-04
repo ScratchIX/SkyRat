@@ -6,6 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
 
 public class SkyratClient implements ClientModInitializer {
 
@@ -13,14 +14,10 @@ public class SkyratClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-
-        // Initialize SkyRat core systems.
         Core.initialize();
         LowFireHudRenderer.register();
 
-        // /sr and /skyrat commands.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-
             dispatcher.register(
                     ClientCommandManager.literal("sr")
                             .executes(context -> {
@@ -38,12 +35,9 @@ public class SkyratClient implements ClientModInitializer {
             );
         });
 
-        // Open the GUI from the client tick.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-
             if (openSkyRatScreen) {
                 openSkyRatScreen = false;
-
                 client.setScreen(new SkyRatScreen());
             }
         });

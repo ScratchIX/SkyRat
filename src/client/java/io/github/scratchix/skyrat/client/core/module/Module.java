@@ -1,16 +1,14 @@
 package io.github.scratchix.skyrat.client.core.module;
 
+import io.github.scratchix.skyrat.client.core.config.ConfigManager;
+
 /**
  * Base class for every SkyRat feature/module.
- *
- * A module owns its identity and enabled state. Individual features
- * should extend this class and override onEnable/onDisable when needed.
  */
 public abstract class Module {
 
     private final String name;
     private final ModuleCategory category;
-
     private boolean enabled;
 
     protected Module(String name, ModuleCategory category) {
@@ -42,21 +40,19 @@ public abstract class Module {
         } else {
             onDisable();
         }
+
+        if (ConfigManager.isReady()) {
+            ConfigManager.save();
+        }
     }
 
     public final void toggle() {
         setEnabled(!enabled);
     }
 
-    /**
-     * Called when this module is enabled.
-     */
     protected void onEnable() {
     }
 
-    /**
-     * Called when this module is disabled.
-     */
     protected void onDisable() {
     }
 }
