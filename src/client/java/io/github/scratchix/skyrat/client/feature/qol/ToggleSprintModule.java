@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class ToggleSprintModule extends Module {
@@ -14,41 +15,85 @@ public class ToggleSprintModule extends Module {
     private boolean sprintToggled = false;
 
     public ToggleSprintModule() {
-        super("Toggle Sprint", ModuleCategory.QOL);
+        super(
+                "Toggle Sprint",
+                ModuleCategory.QOL,
+                true,
+                GLFW.GLFW_KEY_UNKNOWN
+        );
 
-        ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(
+                this::onClientTick
+        );
     }
 
     private void onClientTick(MinecraftClient client) {
+
+        /*
+         * Module disabled:
+         * Do nothing and let vanilla handle sprinting.
+         */
         if (!isEnabled() || client.player == null) {
-            sprintToggled = false;
             return;
         }
 
-        while (client.options.sprintKey.wasPressed()) {
-            sprintToggled = !sprintToggled;
+        /*
+         * Only auto-sprint while moving FORWARD.
+         *
+         * This prevents sprinting backwards or sideways.
+         */
+        boolean movingForward =
+                client.options.forwardKey.isPressed();
 
+        boolean shouldSprint =
+                sprintToggled && movingForward;
+
+        /*
+         * Only change the sprint state when necessary.
+         *
+         * This prevents repeated setSprinting() calls
+         * from causing the FOV to pulse multiple times.
+         */
+        if (client.player.isSprinting() != shouldSprint) {
+            client.player.setSprinting(shouldSprint);
+        }
+    }
+
+    @Override
+    protected void onEnable() {
+        sprintToggled = true;
+
+        MinecraftClient client =
+                MinecraftClient.getInstance();
+
+        if (client.player != null) {
             client.player.sendMessage(
-                    Text.literal("Sprint Toggle " + (sprintToggled ? "ON" : "OFF")),
+                    Text.literal("Sprint Toggle ON"),
                     false
             );
-        }
-
-        if (sprintToggled) {
-            double horizontalSpeed =
-                    client.player.getVelocity().x * client.player.getVelocity().x
-                    + client.player.getVelocity().z * client.player.getVelocity().z;
-
-            if (horizontalSpeed > 0.0001) {
-                client.player.setSprinting(true);
-            } else {
-                client.player.setSprinting(false);
-            }
         }
     }
 
     @Override
     protected void onDisable() {
         sprintToggled = false;
+
+        MinecraftClient client =
+                MinecraftClient.getInstance();
+
+        /*
+         * Only reset sprint if we're actually sprinting.
+         * This lets vanilla immediately regain control.
+         */
+        if (client.player != null && client.player.isSprinting()) {
+            client.player.setSprinting(false);
+        }
+
+        if (client.player != null) {
+            client.player.sendMessage(
+                    Text.literal("Sprint Toggle OFF"),
+                    false
+            );
+        }
     }
 }
