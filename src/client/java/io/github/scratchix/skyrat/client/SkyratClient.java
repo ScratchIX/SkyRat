@@ -1,6 +1,7 @@
 package io.github.scratchix.skyrat.client;
 
 import io.github.scratchix.skyrat.client.core.Core;
+import io.github.scratchix.skyrat.client.feature.qol.LowFireHudRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -15,6 +16,7 @@ public class SkyratClient implements ClientModInitializer {
 
         // Initialize SkyRat core systems.
         Core.initialize();
+        LowFireHudRenderer.register();
 
         // /sr and /skyrat commands.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
