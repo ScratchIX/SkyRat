@@ -1,9 +1,15 @@
 package io.github.scratchix.skyrat.client;
 
+import io.github.scratchix.skyrat.client.core.module.Module;
+import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
+import io.github.scratchix.skyrat.client.core.module.ModuleManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SkyRatScreen extends Screen {
 
@@ -16,6 +22,8 @@ public class SkyRatScreen extends Screen {
     private static final int TEXT = 0xFFF2F2F5;
     private static final int TEXT_SECONDARY = 0xFF8E8E98;
     private static final int TEXT_MUTED = 0xFF5F5F68;
+    private static final int GREEN = 0xFF63D48A;
+    private static final int RED = 0xFFE06B75;
 
     private static final int SIDEBAR_WIDTH = 180;
     private static final int CATEGORY_START_Y = 85;
@@ -26,6 +34,8 @@ public class SkyRatScreen extends Screen {
             "Overview", "General", "Dungeons", "Mining", "Farming",
             "Fishing", "Combat", "QoL", "Settings"
     };
+
+    private final List<ButtonWidget> moduleButtons = new ArrayList<>();
 
     private int selectedCategory = 0;
 
@@ -53,7 +63,7 @@ public class SkyRatScreen extends Screen {
 
             ButtonWidget categoryButton = ButtonWidget.builder(
                     Text.empty(),
-                    button -> selectedCategory = categoryIndex
+                    button -> selectCategory(categoryIndex)
             ).dimensions(
                     14, y, SIDEBAR_WIDTH - 28, 28
             ).build();
@@ -61,6 +71,71 @@ public class SkyRatScreen extends Screen {
             categoryButton.setAlpha(0.0F);
             this.addDrawableChild(categoryButton);
         }
+
+        rebuildModuleButtons();
+    }
+
+    private void selectCategory(int categoryIndex) {
+        selectedCategory = categoryIndex;
+
+        for (ButtonWidget button : moduleButtons) {
+            this.remove(button);
+        }
+
+        moduleButtons.clear();
+        rebuildModuleButtons();
+    }
+
+    private void rebuildModuleButtons() {
+        if (selectedCategory == 0 || selectedCategory == categories.length - 1) {
+            return;
+        }
+
+        ModuleCategory category = getSelectedModuleCategory();
+
+        if (category == null) {
+            return;
+        }
+
+        int contentX = SIDEBAR_WIDTH + 1;
+        int panelX = contentX + 28;
+        int panelY = 75;
+        int panelWidth = this.width - panelX - 28;
+
+        List<Module> modules = ModuleManager.getModules(category);
+
+        for (int i = 0; i < modules.size(); i++) {
+            Module module = modules.get(i);
+
+            int rowY = panelY + 48 + (i * 44);
+
+            ButtonWidget toggleButton = ButtonWidget.builder(
+                    Text.empty(),
+                    button -> module.toggle()
+            ).dimensions(
+                    panelX + panelWidth - 82,
+                    rowY,
+                    64,
+                    24
+            ).build();
+
+            toggleButton.setAlpha(0.0F);
+            moduleButtons.add(toggleButton);
+            this.addDrawableChild(toggleButton);
+        }
+    }
+
+    private ModuleCategory getSelectedModuleCategory() {
+        return switch (selectedCategory) {
+            case 1 -> ModuleCategory.GENERAL;
+            case 2 -> ModuleCategory.DUNGEONS;
+            case 3 -> ModuleCategory.MINING;
+            case 4 -> ModuleCategory.FARMING;
+            case 5 -> ModuleCategory.FISHING;
+            case 6 -> ModuleCategory.COMBAT;
+            case 7 -> ModuleCategory.QOL;
+            default -> null;
+        };
     }
 
     @Override
@@ -143,10 +218,15 @@ public class SkyRatScreen extends Screen {
         context.fill(closeLeft + 9, closeTop + 12, closeLeft + 11, closeTop + 14, xColor);
         context.fill(closeLeft + 7, closeTop + 14, closeLeft + 9, closeTop + 16, xColor);
 
-        drawCategoryContent(context, contentX);
+        drawCategoryContent(context, contentX, mouseX, mouseY);
     }
 
-    private void drawCategoryContent(DrawContext context, int contentX) {
+    private void drawCategoryContent(
+            DrawContext context,
+            int contentX,
+            int mouseX,
+            int mouseY
+    ) {
         int panelX = contentX + 28;
         int panelY = 75;
         int panelWidth = this.width - panelX - 28;
@@ -168,18 +248,91 @@ public class SkyRatScreen extends Screen {
             return;
         }
 
-        drawPanel(context, panelX, panelY, panelWidth, 100);
+        ModuleCategory category = getSelectedModuleCategory();
 
-        context.drawText(this.textRenderer, "Work In Progress",
-                panelX + 18, panelY + 18, TEXT, true);
+        if (category == null) {
+            drawPanel(context, panelX, panelY, panelWidth, 100);
 
-        context.drawText(this.textRenderer,
-                "Features for this category will be added here.",
-                panelX + 18, panelY + 40, TEXT_SECONDARY, false);
+            context.drawText(this.textRenderer, "Work In Progress",
+                    panelX + 18, panelY + 18, TEXT, true);
 
-        context.drawText(this.textRenderer,
-                "Category: " + categories[selectedCategory],
-                panelX + 18, panelY + 61, TEXT_MUTED, false);
+            context.drawText(this.textRenderer,
+                    "Features for this category will be added here.",
+                    panelX + 18, panelY + 40, TEXT_SECONDARY, false);
+
+            context.drawText(this.textRenderer,
+                    "Category: " + categories[selectedCategory],
+                    panelX + 18, panelY + 61, TEXT_MUTED, false);
+
+            return;
+        }
+
+        List<Module> modules = ModuleManager.getModules(category);
+        int panelHeight = Math.max(72, 48 + (modules.size() * 44));
+
+        drawPanel(context, panelX, panelY, panelWidth, panelHeight);
+
+        context.drawText(
+                this.textRenderer,
+                modules.isEmpty() ? "No features yet" : "Features",
+                panelX + 18,
+                panelY + 18,
+                TEXT,
+                true
+        );
+
+        if (modules.isEmpty()) {
+            context.drawText(
+                    this.textRenderer,
+                    "Features for this category will be added here.",
+                    panelX + 18,
+                    panelY + 40,
+                    TEXT_MUTED,
+                    false
+            );
+            return;
+        }
+
+        for (int i = 0; i < modules.size(); i++) {
+            Module module = modules.get(i);
+
+            int rowY = panelY + 48 + (i * 44);
+            boolean hovered = mouseX >= panelX + 12
+                    && mouseX <= panelX + panelWidth - 12
+                    && mouseY >= rowY - 4
+                    && mouseY <= rowY + 32;
+
+            if (hovered) {
+                context.fill(
+                        panelX + 12,
+                        rowY - 4,
+                        panelX + panelWidth - 12,
+                        rowY + 32,
+                        PANEL_HOVER
+                );
+            }
+
+            context.drawText(
+                    this.textRenderer,
+                    module.getName(),
+                    panelX + 22,
+                    rowY + 4,
+                    TEXT,
+                    false
+            );
+
+            int statusColor = module.isEnabled() ? GREEN : RED;
+            String status = module.isEnabled() ? "ON" : "OFF";
+
+            context.drawText(
+                    this.textRenderer,
+                    status,
+                    panelX + panelWidth - 58,
+                    rowY + 4,
+                    statusColor,
+                    true
+            );
+        }
     }
 
     private void drawPanel(

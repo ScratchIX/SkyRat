@@ -1,5 +1,7 @@
 package io.github.scratchix.skyrat.client.core.module;
 
+import io.github.scratchix.skyrat.client.feature.qol.LowFireModule;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,10 +25,7 @@ public final class ModuleManager {
             return;
         }
 
-        // Register modules here as they are implemented.
-        //
-        // Example:
-        // register(new ExampleModule());
+        register(new LowFireModule());
 
         initialized = true;
     }
