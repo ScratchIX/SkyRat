@@ -2,16 +2,32 @@ package io.github.scratchix.skyrat.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class SkyRatScreen extends Screen {
-    private static final int PANEL_WIDTH = 760;
-    private static final int PANEL_HEIGHT = 460;
-    private static final int SIDEBAR_WIDTH = 180;
-    private static final int CORNER_RADIUS = 7;
 
-    private int panelX;
-    private int panelY;
+    private static final int BACKGROUND = 0xFF0D0D0F;
+    private static final int SIDEBAR = 0xFF111115;
+    private static final int PANEL = 0xFF16161B;
+    private static final int PANEL_HOVER = 0xFF1B1B22;
+    private static final int BORDER = 0xFF292932;
+    private static final int PURPLE = 0xFF9B5CFF;
+    private static final int TEXT = 0xFFF2F2F5;
+    private static final int TEXT_SECONDARY = 0xFF8E8E98;
+    private static final int TEXT_MUTED = 0xFF5F5F68;
+
+    private static final int SIDEBAR_WIDTH = 180;
+    private static final int CATEGORY_START_Y = 85;
+    private static final int CATEGORY_HEIGHT = 32;
+    private static final int CLOSE_SIZE = 24;
+
+    private final String[] categories = {
+            "Overview", "General", "Dungeons", "Mining", "Farming",
+            "Fishing", "Combat", "QoL", "Settings"
+    };
+
+    private int selectedCategory = 0;
 
     public SkyRatScreen() {
         super(Text.literal("SkyRat"));
@@ -19,160 +35,165 @@ public class SkyRatScreen extends Screen {
 
     @Override
     protected void init() {
-        panelX = Math.max(20, (this.width - PANEL_WIDTH) / 2);
-        panelY = Math.max(20, (this.height - PANEL_HEIGHT) / 2);
+        super.init();
+
+        ButtonWidget closeButton = ButtonWidget.builder(
+                Text.empty(),
+                button -> this.close()
+        ).dimensions(
+                this.width - 38, 19, CLOSE_SIZE, CLOSE_SIZE
+        ).build();
+
+        closeButton.setAlpha(0.0F);
+        this.addDrawableChild(closeButton);
+
+        for (int i = 0; i < categories.length; i++) {
+            final int categoryIndex = i;
+            int y = CATEGORY_START_Y + (i * CATEGORY_HEIGHT);
+
+            ButtonWidget categoryButton = ButtonWidget.builder(
+                    Text.empty(),
+                    button -> selectedCategory = categoryIndex
+            ).dimensions(
+                    14, y, SIDEBAR_WIDTH - 28, 28
+            ).build();
+
+            categoryButton.setAlpha(0.0F);
+            this.addDrawableChild(categoryButton);
+        }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Darken the world behind the popup.
-        context.fill(0, 0, this.width, this.height, 0xA8000000);
+        context.fill(0, 0, this.width, this.height, BACKGROUND);
+        context.fill(0, 0, SIDEBAR_WIDTH, this.height, SIDEBAR);
+        context.fill(SIDEBAR_WIDTH, 0, SIDEBAR_WIDTH + 1, this.height, BORDER);
 
-        int panelRight = panelX + PANEL_WIDTH;
-        int panelBottom = panelY + PANEL_HEIGHT;
+        context.drawText(this.textRenderer, "SkyRat", 18, 22, PURPLE, true);
+        context.drawText(this.textRenderer, "SKYBLOCK CLIENT", 18, 40, TEXT_MUTED, false);
 
-        // Main panel and subtle border.
-        drawRoundedRect(context, panelX - 1, panelY - 1, panelRight + 1, panelBottom + 1, 0xFF111111, CORNER_RADIUS + 1);
-        drawRoundedRect(context, panelX, panelY, panelRight, panelBottom, 0xFF191919, CORNER_RADIUS);
+        for (int i = 0; i < categories.length; i++) {
+            int y = CATEGORY_START_Y + (i * CATEGORY_HEIGHT);
+            boolean selected = selectedCategory == i;
+            boolean hovered = mouseX >= 14 && mouseX <= SIDEBAR_WIDTH - 14
+                    && mouseY >= y && mouseY <= y + 28;
 
-        // Sidebar.
-        context.fill(panelX + 1, panelY + 1, panelX + SIDEBAR_WIDTH, panelBottom - 1, 0xFF141414);
+            if (selected) {
+                context.fill(14, y, SIDEBAR_WIDTH - 14, y + 28, PANEL);
+                context.fill(14, y, 17, y + 28, PURPLE);
+            } else if (hovered) {
+                context.fill(14, y, SIDEBAR_WIDTH - 14, y + 28, PANEL_HOVER);
+            }
 
-        // Header.
-        context.fill(panelX + SIDEBAR_WIDTH, panelY + 1, panelRight - 1, panelY + 72, 0xFF1D1D1D);
-        context.fill(panelX + SIDEBAR_WIDTH, panelY + 71, panelRight - 1, panelY + 72, 0xFF252525);
+            int textColor = selected ? TEXT : hovered ? TEXT_SECONDARY : TEXT_MUTED;
 
-        // SkyRat title.
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("SkyRat"),
-                panelX + 24,
-                panelY + 24,
-                0xFFFFFFFF
-        );
-
-        context.drawText(
-                this.textRenderer,
-                Text.literal("CLIENT CONFIGURATION"),
-                panelX + SIDEBAR_WIDTH + 24,
-                panelY + 20,
-                0xFF777777,
-                false
-        );
-
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("Modules"),
-                panelX + SIDEBAR_WIDTH + 24,
-                panelY + 39,
-                0xFFE5E5E5
-        );
-
-        // Close button.
-        int closeX = panelRight - 38;
-        int closeY = panelY + 19;
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("×"),
-                closeX,
-                closeY,
-                0xFFAAAAAA
-        );
-
-        // Sidebar navigation placeholders.
-        drawSidebarItem(context, "Overview", panelX + 14, panelY + 92, true);
-        drawSidebarItem(context, "Modules", panelX + 14, panelY + 132, false);
-        drawSidebarItem(context, "Settings", panelX + 14, panelY + 172, false);
-
-        // Placeholder content.
-        int contentX = panelX + SIDEBAR_WIDTH + 24;
-        int contentY = panelY + 102;
-
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("Module configuration"),
-                contentX,
-                contentY,
-                0xFFFFFFFF
-        );
-
-        context.drawText(
-                this.textRenderer,
-                Text.literal("Your SkyRat modules and settings will appear here."),
-                contentX,
-                contentY + 24,
-                0xFF888888,
-                false
-        );
-
-        // Empty feature cards to establish the future layout.
-        drawPlaceholderCard(context, contentX, contentY + 62, 250, 82, "Modules");
-        drawPlaceholderCard(context, contentX + 266, contentY + 62, 250, 82, "Settings");
-        drawPlaceholderCard(context, contentX, contentY + 158, 516, 82, "Feature configuration");
-    }
-
-    private void drawSidebarItem(DrawContext context, String label, int x, int y, boolean selected) {
-        if (selected) {
-            drawRoundedRect(context, x, y - 5, x + SIDEBAR_WIDTH - 28, y + 25, 0xFF262626, 5);
+            context.drawText(
+                    this.textRenderer,
+                    categories[i],
+                    28,
+                    y + 9,
+                    textColor,
+                    false
+            );
         }
 
+        int contentX = SIDEBAR_WIDTH + 1;
+
         context.drawText(
                 this.textRenderer,
-                Text.literal(label),
-                x + 12,
-                y + 5,
-                selected ? 0xFFFFFFFF : 0xFF8A8A8A,
-                false
+                categories[selectedCategory],
+                contentX + 28,
+                24,
+                TEXT,
+                true
         );
-    }
 
-    private void drawPlaceholderCard(DrawContext context, int x, int y, int width, int height, String label) {
-        drawRoundedRect(context, x, y, x + width, y + height, 0xFF202020, 5);
         context.drawText(
                 this.textRenderer,
-                Text.literal(label),
-                x + 14,
-                y + 14,
-                0xFFBDBDBD,
+                "SkyRat Client",
+                contentX + 28,
+                43,
+                TEXT_MUTED,
                 false
         );
-        context.drawText(
-                this.textRenderer,
-                Text.literal("Coming soon"),
-                x + 14,
-                y + 36,
-                0xFF666666,
-                false
-        );
-    }
 
-    private void drawRoundedRect(DrawContext context, int left, int top, int right, int bottom, int color, int radius) {
-        int r = Math.min(radius, Math.min((right - left) / 2, (bottom - top) / 2));
+        int closeLeft = this.width - 38;
+        int closeTop = 19;
+        int closeRight = closeLeft + CLOSE_SIZE;
+        int closeBottom = closeTop + CLOSE_SIZE;
 
-        context.fill(left + r, top, right - r, bottom, color);
-        context.fill(left, top + r, right, bottom - r, color);
+        boolean closeHovered = mouseX >= closeLeft && mouseX <= closeRight
+                && mouseY >= closeTop && mouseY <= closeBottom;
 
-        context.fill(left, top + 2, left + r, top + r, color);
-        context.fill(right - r, top + 2, right, top + r, color);
-        context.fill(left, bottom - r, left + r, bottom - 2, color);
-        context.fill(right - r, bottom - r, right, bottom - 2, color);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int closeX = panelX + PANEL_WIDTH - 48;
-        int closeY = panelY + 8;
-
-        if (button == 0
-                && mouseX >= closeX
-                && mouseX <= closeX + 32
-                && mouseY >= closeY
-                && mouseY <= closeY + 36) {
-            this.close();
-            return true;
+        if (closeHovered) {
+            context.fill(closeLeft, closeTop, closeRight, closeBottom, PANEL_HOVER);
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        int xColor = closeHovered ? TEXT : TEXT_SECONDARY;
+
+        context.fill(closeLeft + 7, closeTop + 6, closeLeft + 9, closeTop + 8, xColor);
+        context.fill(closeLeft + 9, closeTop + 8, closeLeft + 11, closeTop + 10, xColor);
+        context.fill(closeLeft + 11, closeTop + 10, closeLeft + 13, closeTop + 12, xColor);
+        context.fill(closeLeft + 13, closeTop + 12, closeLeft + 15, closeTop + 14, xColor);
+        context.fill(closeLeft + 15, closeTop + 14, closeLeft + 17, closeTop + 16, xColor);
+
+        context.fill(closeLeft + 15, closeTop + 6, closeLeft + 17, closeTop + 8, xColor);
+        context.fill(closeLeft + 13, closeTop + 8, closeLeft + 15, closeTop + 10, xColor);
+        context.fill(closeLeft + 11, closeTop + 10, closeLeft + 13, closeTop + 12, xColor);
+        context.fill(closeLeft + 9, closeTop + 12, closeLeft + 11, closeTop + 14, xColor);
+        context.fill(closeLeft + 7, closeTop + 14, closeLeft + 9, closeTop + 16, xColor);
+
+        drawCategoryContent(context, contentX);
+    }
+
+    private void drawCategoryContent(DrawContext context, int contentX) {
+        int panelX = contentX + 28;
+        int panelY = 75;
+        int panelWidth = this.width - panelX - 28;
+
+        if (selectedCategory == 0) {
+            drawPanel(context, panelX, panelY, panelWidth, 100);
+
+            context.drawText(this.textRenderer, "Welcome to SkyRat",
+                    panelX + 18, panelY + 18, TEXT, true);
+
+            context.drawText(this.textRenderer,
+                    "Your all-in-one Hypixel SkyBlock client.",
+                    panelX + 18, panelY + 40, TEXT_SECONDARY, false);
+
+            context.drawText(this.textRenderer,
+                    "Modules and features will appear here.",
+                    panelX + 18, panelY + 58, TEXT_MUTED, false);
+
+            return;
+        }
+
+        drawPanel(context, panelX, panelY, panelWidth, 100);
+
+        context.drawText(this.textRenderer, "Work In Progress",
+                panelX + 18, panelY + 18, TEXT, true);
+
+        context.drawText(this.textRenderer,
+                "Features for this category will be added here.",
+                panelX + 18, panelY + 40, TEXT_SECONDARY, false);
+
+        context.drawText(this.textRenderer,
+                "Category: " + categories[selectedCategory],
+                panelX + 18, panelY + 61, TEXT_MUTED, false);
+    }
+
+    private void drawPanel(
+            DrawContext context,
+            int x,
+            int y,
+            int width,
+            int height
+    ) {
+        context.fill(x, y, x + width, y + height, PANEL);
+        context.fill(x, y, x + width, y + 1, BORDER);
+        context.fill(x, y + height - 1, x + width, y + height, BORDER);
+        context.fill(x, y, x + 1, y + height, BORDER);
+        context.fill(x + width - 1, y, x + width, y + height, BORDER);
     }
 
     @Override
