@@ -1,47 +1,49 @@
 package io.github.scratchix.skyrat.client;
 
+import io.github.scratchix.skyrat.client.core.Core;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public class SkyratClient implements ClientModInitializer {
 
+    private static boolean openSkyRatScreen = false;
+
     @Override
     public void onInitializeClient() {
-        // Client commands
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandManager.literal("sr")
-                    .executes(context -> openSkyRatGui()));
 
-            dispatcher.register(ClientCommandManager.literal("skyrat")
-                    .executes(context -> openSkyRatGui()));
+        // Initialize SkyRat core systems.
+        Core.initialize();
+
+        // /sr and /skyrat commands.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+
+            dispatcher.register(
+                    ClientCommandManager.literal("sr")
+                            .executes(context -> {
+                                openSkyRatScreen = true;
+                                return 1;
+                            })
+            );
+
+            dispatcher.register(
+                    ClientCommandManager.literal("skyrat")
+                            .executes(context -> {
+                                openSkyRatScreen = true;
+                                return 1;
+                            })
+            );
         });
 
-        // Startup message
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            if (client.player != null) {
-                client.player.sendMessage(
-                        Text.literal("SkyRat Initialized")
-                                .formatted(Formatting.BOLD, Formatting.DARK_PURPLE),
-                        false
-                );
+        // Open the GUI from the client tick.
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+
+            if (openSkyRatScreen) {
+                openSkyRatScreen = false;
+
+                client.setScreen(new SkyRatScreen());
             }
         });
-    }
-
-    private static int openSkyRatGui() {
-        MinecraftClient client = MinecraftClient.getInstance();
-
-        if (client.currentScreen == null) {
-            client.setScreen(new SkyRatScreen());
-        } else {
-            client.setScreen(new SkyRatScreen());
-        }
-
-        return 1;
     }
 }
