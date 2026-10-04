@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "skyrat",
+  "version": "${version}",
+  "name": "SkyRat",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/skyrat/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "io.github.scratchix.skyrat.client.SkyratDataGenerator"
+    ],
+    "client": [
+      "io.github.scratchix.skyrat.client.SkyratClient"
+    ],
+    "main": [
+      "io.github.scratchix.skyrat.Skyrat"
+    ]
+  },
+  "mixins": [
+    "skyrat.mixins.json",
+    {
+      "config": "skyrat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
