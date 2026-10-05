@@ -106,6 +106,26 @@ public final class ConfigManager {
         return data.widgetPositions;
     }
 
+    public static Map<String, Boolean> getStatVisibility() {
+        return data.statVisibility;
+    }
+
+    public static void setStatEnabled(
+            String id,
+            boolean enabled
+    ) {
+        if (id == null || id.isBlank()) {
+            return;
+        }
+
+        data.statVisibility.put(
+                id,
+                enabled
+        );
+
+        save();
+    }
+
     public static String getActivePreset() {
         return data.activePreset;
     }
@@ -185,6 +205,12 @@ public final class ConfigManager {
                     data.widgetPositions.putAll(loaded.widgetPositions);
                 }
 
+                if (loaded.statVisibility != null) {
+                    data.statVisibility.putAll(
+                            loaded.statVisibility
+                    );
+                }
+
                 if (loaded.activePreset != null
                         && !loaded.activePreset.isBlank()) {
                     data.activePreset = loaded.activePreset;
@@ -236,6 +262,8 @@ public final class ConfigManager {
         private Map<String, Integer> keybinds = new LinkedHashMap<>();
         private Map<String, KeybindPreset> presets = new LinkedHashMap<>();
         private Map<String, WidgetPosition> widgetPositions =
+                new LinkedHashMap<>();
+        private Map<String, Boolean> statVisibility =
                 new LinkedHashMap<>();
         private String activePreset = "Default";
     }
