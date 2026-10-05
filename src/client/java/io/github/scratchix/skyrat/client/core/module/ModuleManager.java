@@ -2,6 +2,7 @@ package io.github.scratchix.skyrat.client.core.module;
 
 import io.github.scratchix.skyrat.client.feature.qol.LowFireModule;
 import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
+import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,6 +26,7 @@ public final class ModuleManager {
 
         registerSafely("Low Fire", LowFireModule::new);
         registerSafely("Toggle Sprint", ToggleSprintModule::new);
+        registerSafely("Stats", StatsModule::new);
 
         initialized = true;
     }
