@@ -9,6 +9,7 @@ import io.github.scratchix.skyrat.client.core.notification.Notifications;
 import io.github.scratchix.skyrat.client.core.overlay.OverlayManager;
 import io.github.scratchix.skyrat.client.core.waypoint.WaypointManager;
 import io.github.scratchix.skyrat.client.core.widget.WidgetManager;
+import io.github.scratchix.skyrat.client.core.widget.WidgetOverlay;
 
 public final class Core {
 
@@ -26,8 +27,11 @@ public final class Core {
         ConfigManager.initialize();
         EventManager.initialize();
         Notifications.initialize();
-        OverlayManager.initialize();
+
         WidgetManager.initialize();
+        OverlayManager.initialize();
+        OverlayManager.register(new WidgetOverlay());
+
         WaypointManager.initialize();
         KeybindManager.initialize();
         CommandManager.initialize();
