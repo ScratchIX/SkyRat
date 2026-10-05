@@ -47,7 +47,17 @@ public class SkyRatScreen extends Screen {
     private int selectedCategory = 0;
 
     public SkyRatScreen() {
+        this(0);
+    }
+
+    public SkyRatScreen(int selectedCategory) {
         super(Text.literal("SkyRat"));
+
+        if (selectedCategory < 0 || selectedCategory >= categories.length) {
+            this.selectedCategory = 0;
+        } else {
+            this.selectedCategory = selectedCategory;
+        }
     }
 
     @Override

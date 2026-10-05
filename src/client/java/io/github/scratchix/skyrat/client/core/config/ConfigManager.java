@@ -12,16 +12,13 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Central persistence system for SkyRat.
- *
- * Stores module enabled states, keybinds and keybind presets in:
- * config/skyrat/config.json
- */
 public final class ConfigManager {
+
+    private static final int CONFIG_VERSION = 2;
 
     private static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
@@ -31,6 +28,10 @@ public final class ConfigManager {
             .getConfigDir()
             .resolve("skyrat")
             .resolve("config.json");
+
+    private static final Path TEMP_CONFIG_PATH = CONFIG_PATH.resolveSibling(
+            "config.json.tmp"
+    );
 
     private static ConfigData data = new ConfigData();
     private static boolean initialized = false;
@@ -58,18 +59,34 @@ public final class ConfigManager {
             return;
         }
 
-        for (Module module : ModuleManager.getModules()) {
-            data.modules.put(module.getName(), module.isEnabled());
-        }
+        syncModuleStates();
 
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
 
-            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+            try (Writer writer = Files.newBufferedWriter(TEMP_CONFIG_PATH)) {
                 GSON.toJson(data, writer);
             }
+
+            try {
+                Files.move(
+                        TEMP_CONFIG_PATH,
+                        CONFIG_PATH,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+            } catch (java.nio.file.AtomicMoveNotSupportedException exception) {
+                Files.move(
+                        TEMP_CONFIG_PATH,
+                        CONFIG_PATH,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+            }
         } catch (IOException exception) {
-            System.err.println("[SkyRat] Failed to save config: " + exception.getMessage());
+            System.err.println(
+                    "[SkyRat] Failed to save config: " +
+                    exception.getMessage()
+            );
         }
     }
 
@@ -85,32 +102,73 @@ public final class ConfigManager {
         return data.presets;
     }
 
+    public static Map<String, WidgetPosition> getWidgetPositions() {
+        return data.widgetPositions;
+    }
+
     public static String getActivePreset() {
         return data.activePreset;
     }
 
     public static void setActivePreset(String name) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+
         data.activePreset = name;
         save();
     }
 
     public static void setKeybind(String id, int keyCode) {
+        if (id == null) {
+            return;
+        }
+
         data.keybinds.put(id, keyCode);
         save();
+    }
+
+    public static void setWidgetPosition(
+            String id,
+            int x,
+            int y
+    ) {
+        if (id == null || id.isBlank()) {
+            return;
+        }
+
+        data.widgetPositions.put(
+                id,
+                new WidgetPosition(x, y)
+        );
+
+        save();
+    }
+
+    private static void syncModuleStates() {
+        for (Module module : ModuleManager.getModules()) {
+            data.modules.put(
+                    module.getName(),
+                    module.isEnabled()
+            );
+        }
     }
 
     private static void load() {
         loading = true;
 
-        if (!Files.exists(CONFIG_PATH)) {
-            loading = false;
-            return;
-        }
+        try {
+            if (!Files.exists(CONFIG_PATH)) {
+                return;
+            }
 
-        try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
-            ConfigData loaded = GSON.fromJson(reader, ConfigData.class);
+            try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+                ConfigData loaded = GSON.fromJson(reader, ConfigData.class);
 
-            if (loaded != null) {
+                if (loaded == null) {
+                    return;
+                }
+
                 if (loaded.modules != null) {
                     data.modules.putAll(loaded.modules);
                 }
@@ -123,9 +181,16 @@ public final class ConfigManager {
                     data.presets.putAll(loaded.presets);
                 }
 
-                if (loaded.activePreset != null && !loaded.activePreset.isBlank()) {
+                if (loaded.widgetPositions != null) {
+                    data.widgetPositions.putAll(loaded.widgetPositions);
+                }
+
+                if (loaded.activePreset != null
+                        && !loaded.activePreset.isBlank()) {
                     data.activePreset = loaded.activePreset;
                 }
+
+                data.version = CONFIG_VERSION;
             }
 
             for (Module module : ModuleManager.getModules()) {
@@ -136,16 +201,42 @@ public final class ConfigManager {
                 }
             }
         } catch (Exception exception) {
-            System.err.println("[SkyRat] Failed to load config: " + exception.getMessage());
+            System.err.println(
+                    "[SkyRat] Failed to load config: " +
+                    exception.getMessage()
+            );
         } finally {
             loading = false;
         }
     }
 
+    public static final class WidgetPosition {
+
+        private final int x;
+        private final int y;
+
+        public WidgetPosition(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        public int x() {
+            return x;
+        }
+
+        public int y() {
+            return y;
+        }
+    }
+
     private static final class ConfigData {
+
+        private int version = CONFIG_VERSION;
         private Map<String, Boolean> modules = new LinkedHashMap<>();
         private Map<String, Integer> keybinds = new LinkedHashMap<>();
         private Map<String, KeybindPreset> presets = new LinkedHashMap<>();
+        private Map<String, WidgetPosition> widgetPositions =
+                new LinkedHashMap<>();
         private String activePreset = "Default";
     }
 }
