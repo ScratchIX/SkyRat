@@ -23,9 +23,9 @@ public final class Core {
             return;
         }
 
+        EventManager.initialize();
         ModuleManager.initialize();
         ConfigManager.initialize();
-        EventManager.initialize();
         Notifications.initialize();
 
         WidgetManager.initialize();
