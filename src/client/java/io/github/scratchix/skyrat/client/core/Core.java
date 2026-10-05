@@ -10,6 +10,7 @@ import io.github.scratchix.skyrat.client.core.overlay.OverlayManager;
 import io.github.scratchix.skyrat.client.core.waypoint.WaypointManager;
 import io.github.scratchix.skyrat.client.core.widget.WidgetManager;
 import io.github.scratchix.skyrat.client.core.widget.WidgetOverlay;
+import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 
 public final class Core {
 
@@ -31,6 +32,8 @@ public final class Core {
         WidgetManager.initialize();
         OverlayManager.initialize();
         OverlayManager.register(new WidgetOverlay());
+
+        StatsModule.registerWidgets();
 
         WaypointManager.initialize();
         KeybindManager.initialize();
