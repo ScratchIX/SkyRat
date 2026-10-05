@@ -1,148 +1,131 @@
 package io.github.scratchix.skyrat.client.core.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.scratchix.skyrat.client.SkyRatScreen;
 import io.github.scratchix.skyrat.client.core.notification.Notifications;
 import io.github.scratchix.skyrat.client.core.widget.WidgetEditorScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
 public final class CommandManager {
 
     private static final String[] CATEGORY_NAMES = {
-            "general",
-            "dungeons",
-            "mining",
-            "farming",
-            "fishing",
-            "combat",
-            "qol"
+            "general", "dungeons", "mining", "farming",
+            "fishing", "combat", "qol"
     };
+
+    private static boolean initialized = false;
 
     private CommandManager() {
     }
 
     public static void initialize() {
+        if (initialized) {
+            return;
+        }
+
         ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) -> {
-                    dispatcher.register(
-                            ClientCommandManager.literal("sr")
-                                    .executes(context -> {
-                                        openGui(0);
-                                        return 1;
-                                    })
-                                    .then(ClientCommandManager.literal("gui")
-                                            .executes(context -> {
-                                                openGui(0);
-                                                return 1;
-                                            }))
-                                    .then(ClientCommandManager.literal("help")
-                                            .executes(context -> {
-                                                sendHelp();
-                                                return 1;
-                                            }))
-                                    .then(ClientCommandManager.literal("update")
-                                            .executes(context -> {
-                                                Notifications.info(
-                                                        "The SkyRat update site is not available yet."
-                                                );
-                                                return 1;
-                                            }))
-                                    .then(ClientCommandManager.literal("srgui")
-                                            .executes(context -> {
-                                                openWidgetEditor();
-                                                return 1;
-                                            }))
-                                    .then(ClientCommandManager.literal("failures")
-                                            .executes(context -> {
-                                                MinecraftClient client =
-                                                        MinecraftClient.getInstance();
-
-                                                if (client.player != null) {
-                                                    client.player.sendMessage(
-                                                            Notifications.createFailureListText()
-                                                    );
-                                                }
-
-                                                return 1;
-                                            }))
-                                    .then(categoryCommands());
-
-                    dispatcher.register(
-                            ClientCommandManager.literal("skyrat")
-                                    .executes(context -> {
-                                        openGui(0);
-                                        return 1;
-                                    })
-                                    .then(ClientCommandManager.literal("gui")
-                                            .executes(context -> {
-                                                openGui(0);
-                                                return 1;
-                                            }))
-                                    .then(ClientCommandManager.literal("help")
-                                            .executes(context -> {
-                                                sendHelp();
-                                                return 1;
-                                            }))
-                    );
-
-                    registerAlias(dispatcher, "srgui", CommandManager::openWidgetEditor);
-                    registerAlias(dispatcher, "srhelp", CommandManager::sendHelp);
-                    registerAlias(dispatcher, "srupdate", CommandManager::showUpdateNotice);
-
-                    for (int i = 0; i < CATEGORY_NAMES.length; i++) {
-                        final int categoryIndex = i + 1;
-                        registerAlias(
-                                dispatcher,
-                                "sr" + CATEGORY_NAMES[i],
-                                () -> openGui(categoryIndex)
-                        );
-                    }
-                }
+                (dispatcher, registryAccess) -> registerCommands(dispatcher)
         );
+
+        initialized = true;
     }
 
-    private static net.minecraft.command.CommandNode<?> categoryCommands() {
-        return ClientCommandManager.literal("general")
+    private static void registerCommands(
+            CommandDispatcher<FabricClientCommandSource> dispatcher
+    ) {
+        LiteralArgumentBuilder<FabricClientCommandSource> sr =
+                ClientCommandManager.literal("sr")
+                        .executes(context -> {
+                            openGui(0);
+                            return 1;
+                        });
+
+        sr.then(ClientCommandManager.literal("gui")
                 .executes(context -> {
-                    openGui(1);
+                    openGui(0);
                     return 1;
-                })
-                .then(ClientCommandManager.literal("dungeons")
+                }));
+
+        sr.then(ClientCommandManager.literal("help")
+                .executes(context -> {
+                    sendHelp();
+                    return 1;
+                }));
+
+        sr.then(ClientCommandManager.literal("update")
+                .executes(context -> {
+                    showUpdateNotice();
+                    return 1;
+                }));
+
+        sr.then(ClientCommandManager.literal("srgui")
+                .executes(context -> {
+                    openWidgetEditor();
+                    return 1;
+                }));
+
+        sr.then(ClientCommandManager.literal("failures")
+                .executes(context -> {
+                    showFailures();
+                    return 1;
+                }));
+
+        for (int i = 0; i < CATEGORY_NAMES.length; i++) {
+            final int categoryIndex = i + 1;
+
+            sr.then(ClientCommandManager.literal(CATEGORY_NAMES[i])
+                    .executes(context -> {
+                        openGui(categoryIndex);
+                        return 1;
+                    }));
+        }
+
+        dispatcher.register(sr);
+
+        LiteralArgumentBuilder<FabricClientCommandSource> skyrat =
+                ClientCommandManager.literal("skyrat")
                         .executes(context -> {
-                            openGui(2);
+                            openGui(0);
                             return 1;
-                        }))
-                .then(ClientCommandManager.literal("mining")
-                        .executes(context -> {
-                            openGui(3);
-                            return 1;
-                        }))
-                .then(ClientCommandManager.literal("farming")
-                        .executes(context -> {
-                            openGui(4);
-                            return 1;
-                        }))
-                .then(ClientCommandManager.literal("fishing")
-                        .executes(context -> {
-                            openGui(5);
-                            return 1;
-                        }))
-                .then(ClientCommandManager.literal("combat")
-                        .executes(context -> {
-                            openGui(6);
-                            return 1;
-                        }))
-                .then(ClientCommandManager.literal("qol")
-                        .executes(context -> {
-                            openGui(7);
-                            return 1;
-                        }));
+                        });
+
+        skyrat.then(ClientCommandManager.literal("gui")
+                .executes(context -> {
+                    openGui(0);
+                    return 1;
+                }));
+
+        skyrat.then(ClientCommandManager.literal("help")
+                .executes(context -> {
+                    sendHelp();
+                    return 1;
+                }));
+
+        dispatcher.register(skyrat);
+
+        registerAlias(dispatcher, "srgui", CommandManager::openWidgetEditor);
+        registerAlias(dispatcher, "srhelp", CommandManager::sendHelp);
+        registerAlias(dispatcher, "srupdate", CommandManager::showUpdateNotice);
+        registerAlias(dispatcher, "srfailures", CommandManager::showFailures);
+
+        for (int i = 0; i < CATEGORY_NAMES.length; i++) {
+            final int categoryIndex = i + 1;
+
+            registerAlias(
+                    dispatcher,
+                    "sr" + CATEGORY_NAMES[i],
+                    () -> openGui(categoryIndex)
+            );
+        }
     }
 
     private static void registerAlias(
-            com.mojang.brigadier.CommandDispatcher<?> dispatcher,
+            CommandDispatcher<FabricClientCommandSource> dispatcher,
             String name,
             Runnable action
     ) {
@@ -178,11 +161,25 @@ public final class CommandManager {
             return;
         }
 
-        client.player.sendMessage(Text.literal(
-                "[SkyRat] Commands: /sr, /sr gui, /sr help, /sr update, /sr srgui, "
-                        + "/sr general, /sr dungeons, /sr mining, /sr farming, "
-                        + "/sr fishing, /sr combat, /sr qol"
-        ));
+        client.player.sendMessage(
+                Text.literal("[SkyRat] Commands:")
+                        .append(Text.literal("\n/sr or /skyrat - Open the SkyRat GUI"))
+                        .append(Text.literal("\n/sr gui - Open the SkyRat GUI"))
+                        .append(Text.literal("\n/sr <category> - Open a module category"))
+                        .append(Text.literal("\n/srgui - Open the widget editor"))
+                        .append(Text.literal("\n/srhelp - Show this help"))
+                        .append(Text.literal("\n/srupdate - Open the future update page"))
+        );
+    }
+
+    private static void showFailures() {
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (client.player != null) {
+            client.player.sendMessage(
+                    Notifications.createFailureListText()
+            );
+        }
     }
 
     private static void showUpdateNotice() {
