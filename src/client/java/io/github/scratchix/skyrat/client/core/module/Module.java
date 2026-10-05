@@ -6,22 +6,13 @@ public abstract class Module {
 
     private final String name;
     private final ModuleCategory category;
-
     private final boolean hasKeybind;
     private final int defaultKeybind;
 
     private boolean enabled;
 
-    protected Module(
-            String name,
-            ModuleCategory category
-    ) {
-        this(
-                name,
-                category,
-                false,
-                -1
-        );
+    protected Module(String name, ModuleCategory category) {
+        this(name, category, false, -1);
     }
 
     protected Module(
@@ -29,12 +20,7 @@ public abstract class Module {
             ModuleCategory category,
             boolean hasKeybind
     ) {
-        this(
-                name,
-                category,
-                hasKeybind,
-                -1
-        );
+        this(name, category, hasKeybind, -1);
     }
 
     protected Module(
@@ -43,6 +29,14 @@ public abstract class Module {
             boolean hasKeybind,
             int defaultKeybind
     ) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Module name cannot be blank.");
+        }
+
+        if (category == null) {
+            throw new IllegalArgumentException("Module category cannot be null.");
+        }
+
         this.name = name;
         this.category = category;
         this.hasKeybind = hasKeybind;
@@ -74,12 +68,26 @@ public abstract class Module {
             return;
         }
 
+        boolean previous = this.enabled;
         this.enabled = enabled;
 
-        if (enabled) {
-            onEnable();
-        } else {
-            onDisable();
+        try {
+            if (enabled) {
+                onEnable();
+            } else {
+                onDisable();
+            }
+        } catch (Throwable throwable) {
+            this.enabled = previous;
+
+            System.err.println(
+                    "[SkyRat] Module '" + name +
+                    "' failed to " + (enabled ? "enable" : "disable") +
+                    ": " + throwable.getMessage()
+            );
+
+            throwable.printStackTrace();
+            return;
         }
 
         if (ConfigManager.isReady()) {
