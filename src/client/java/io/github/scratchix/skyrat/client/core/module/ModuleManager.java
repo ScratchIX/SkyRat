@@ -6,13 +6,13 @@ import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
-/**
- * Central registry for all SkyRat modules.
- */
 public final class ModuleManager {
 
     private static final List<Module> MODULES = new ArrayList<>();
+    private static final List<String> INITIALIZATION_FAILURES = new ArrayList<>();
+
     private static boolean initialized = false;
 
     private ModuleManager() {
@@ -23,10 +23,27 @@ public final class ModuleManager {
             return;
         }
 
-        register(new LowFireModule());
-        register(new ToggleSprintModule());
+        registerSafely("Low Fire", LowFireModule::new);
+        registerSafely("Toggle Sprint", ToggleSprintModule::new);
 
         initialized = true;
+    }
+
+    private static void registerSafely(
+            String expectedName,
+            Supplier<Module> factory
+    ) {
+        try {
+            Module module = factory.get();
+            register(module);
+        } catch (Throwable throwable) {
+            INITIALIZATION_FAILURES.add(expectedName);
+            System.err.println(
+                    "[SkyRat] Failed to initialize module '" +
+                    expectedName + "': " + throwable.getMessage()
+            );
+            throwable.printStackTrace();
+        }
     }
 
     public static void register(Module module) {
@@ -36,7 +53,8 @@ public final class ModuleManager {
 
         if (getModule(module.getName()) != null) {
             throw new IllegalArgumentException(
-                    "A module named '" + module.getName() + "' is already registered."
+                    "A module named '" + module.getName() +
+                    "' is already registered."
             );
         }
 
@@ -44,6 +62,10 @@ public final class ModuleManager {
     }
 
     public static Module getModule(String name) {
+        if (name == null) {
+            return null;
+        }
+
         for (Module module : MODULES) {
             if (module.getName().equalsIgnoreCase(name)) {
                 return module;
@@ -79,5 +101,13 @@ public final class ModuleManager {
         for (Module module : MODULES) {
             module.setEnabled(false);
         }
+    }
+
+    public static int getModuleCount() {
+        return MODULES.size();
+    }
+
+    public static List<String> getInitializationFailures() {
+        return Collections.unmodifiableList(INITIALIZATION_FAILURES);
     }
 }
