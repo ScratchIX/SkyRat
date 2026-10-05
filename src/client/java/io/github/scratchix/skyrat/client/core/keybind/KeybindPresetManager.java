@@ -7,7 +7,9 @@ import java.util.Map;
 
 public final class KeybindPresetManager {
 
-    private static final Map<String, KeybindPreset> PRESETS = new LinkedHashMap<>();
+    private static final Map<String, KeybindPreset> PRESETS =
+            new LinkedHashMap<>();
+
     private static boolean initialized = false;
 
     private KeybindPresetManager() {
@@ -18,23 +20,33 @@ public final class KeybindPresetManager {
             return;
         }
 
+        PRESETS.clear();
         PRESETS.putAll(ConfigManager.getPresets());
 
         if (!PRESETS.containsKey("Default")) {
-            PRESETS.put("Default", new KeybindPreset(
+            PRESETS.put(
                     "Default",
-                    ConfigManager.getKeybinds()
-            ));
+                    new KeybindPreset(
+                            "Default",
+                            ConfigManager.getKeybinds()
+                    )
+            );
+        }
 
-            ConfigManager.getPresets().clear();
-            ConfigManager.getPresets().putAll(PRESETS);
-            ConfigManager.save();
+        syncToConfig();
+
+        if (!PRESETS.containsKey(ConfigManager.getActivePreset())) {
+            ConfigManager.setActivePreset("Default");
         }
 
         initialized = true;
     }
 
     public static KeybindPreset getPreset(String name) {
+        if (name == null) {
+            return null;
+        }
+
         return PRESETS.get(name);
     }
 
@@ -57,14 +69,12 @@ public final class KeybindPresetManager {
         );
 
         PRESETS.put(name, preset);
-
-        ConfigManager.getPresets().clear();
-        ConfigManager.getPresets().putAll(PRESETS);
+        syncToConfig();
         ConfigManager.setActivePreset(name);
     }
 
     public static boolean apply(String name) {
-        KeybindPreset preset = PRESETS.get(name);
+        KeybindPreset preset = getPreset(name);
 
         if (preset == null) {
             return false;
@@ -84,9 +94,17 @@ public final class KeybindPresetManager {
             return false;
         }
 
+        if (name.equals(ConfigManager.getActivePreset())) {
+            ConfigManager.setActivePreset("Default");
+        }
+
+        syncToConfig();
+        return true;
+    }
+
+    private static void syncToConfig() {
         ConfigManager.getPresets().clear();
         ConfigManager.getPresets().putAll(PRESETS);
         ConfigManager.save();
-        return true;
     }
 }
