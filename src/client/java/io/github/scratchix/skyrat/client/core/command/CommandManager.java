@@ -12,52 +12,100 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 public final class CommandManager {
+
     private static final String[] CATEGORY_NAMES = {
             "general", "dungeons", "mining", "farming",
             "fishing", "combat", "qol"
     };
+
     private static boolean initialized = false;
 
-    private CommandManager() {}
+    private CommandManager() {
+    }
 
     public static void initialize() {
-        if (initialized) return;
+        if (initialized) {
+            return;
+        }
+
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess) -> registerCommands(dispatcher)
         );
+
         initialized = true;
     }
 
-    private static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+    private static void registerCommands(
+            CommandDispatcher<FabricClientCommandSource> dispatcher
+    ) {
         LiteralArgumentBuilder<FabricClientCommandSource> sr =
                 ClientCommands.literal("sr")
-                        .executes(context -> { openGui(0); return 1; });
+                        .executes(context -> {
+                            openGui(0);
+                            return 1;
+                        });
 
         sr.then(ClientCommands.literal("gui")
-                .executes(context -> { openGui(0); return 1; }));
+                .executes(context -> {
+                    openGui(0);
+                    return 1;
+                }));
+
         sr.then(ClientCommands.literal("help")
-                .executes(context -> { sendHelp(); return 1; }));
+                .executes(context -> {
+                    sendHelp();
+                    return 1;
+                }));
+
         sr.then(ClientCommands.literal("update")
-                .executes(context -> { showUpdateNotice(); return 1; }));
+                .executes(context -> {
+                    showUpdateNotice();
+                    return 1;
+                }));
+
         sr.then(ClientCommands.literal("srgui")
-                .executes(context -> { openWidgetEditor(); return 1; }));
+                .executes(context -> {
+                    openWidgetEditor();
+                    return 1;
+                }));
+
         sr.then(ClientCommands.literal("failures")
-                .executes(context -> { showFailures(); return 1; }));
+                .executes(context -> {
+                    showFailures();
+                    return 1;
+                }));
 
         for (int i = 0; i < CATEGORY_NAMES.length; i++) {
             final int categoryIndex = i + 1;
+
             sr.then(ClientCommands.literal(CATEGORY_NAMES[i])
-                    .executes(context -> { openGui(categoryIndex); return 1; }));
+                    .executes(context -> {
+                        openGui(categoryIndex);
+                        return 1;
+                    }));
         }
+
         dispatcher.register(sr);
 
         LiteralArgumentBuilder<FabricClientCommandSource> skyrat =
                 ClientCommands.literal("skyrat")
-                        .executes(context -> { openGui(0); return 1; });
+                        .executes(context -> {
+                            openGui(0);
+                            return 1;
+                        });
+
         skyrat.then(ClientCommands.literal("gui")
-                .executes(context -> { openGui(0); return 1; }));
+                .executes(context -> {
+                    openGui(0);
+                    return 1;
+                }));
+
         skyrat.then(ClientCommands.literal("help")
-                .executes(context -> { sendHelp(); return 1; }));
+                .executes(context -> {
+                    sendHelp();
+                    return 1;
+                }));
+
         dispatcher.register(skyrat);
 
         registerAlias(dispatcher, "srgui", CommandManager::openWidgetEditor);
@@ -67,8 +115,12 @@ public final class CommandManager {
 
         for (int i = 0; i < CATEGORY_NAMES.length; i++) {
             final int categoryIndex = i + 1;
-            registerAlias(dispatcher, "sr" + CATEGORY_NAMES[i],
-                    () -> openGui(categoryIndex));
+
+            registerAlias(
+                    dispatcher,
+                    "sr" + CATEGORY_NAMES[i],
+                    () -> openGui(categoryIndex)
+            );
         }
     }
 
@@ -77,23 +129,41 @@ public final class CommandManager {
             String name,
             Runnable action
     ) {
-        dispatcher.register(ClientCommands.literal(name)
-                .executes(context -> { action.run(); return 1; }));
+        dispatcher.register(
+                ClientCommands.literal(name)
+                        .executes(context -> {
+                            action.run();
+                            return 1;
+                        })
+        );
     }
 
     private static void openGui(int categoryIndex) {
         Minecraft client = Minecraft.getInstance();
-        client.execute(() -> client.gui.setScreen(new SkyRatScreen(categoryIndex)));
+
+        client.execute(() -> {
+            client.gui.setScreen(
+                    new SkyRatScreen(categoryIndex)
+            );
+        });
     }
 
     private static void openWidgetEditor() {
         Minecraft client = Minecraft.getInstance();
-        client.execute(() -> client.gui.setScreen(new WidgetEditorScreen()));
+
+        client.execute(() -> {
+            client.gui.setScreen(
+                    new WidgetEditorScreen()
+            );
+        });
     }
 
     private static void sendHelp() {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
+
+        if (client.player == null) {
+            return;
+        }
 
         client.player.sendSystemMessage(
                 Component.literal("[SkyRat] Commands:")
@@ -108,8 +178,11 @@ public final class CommandManager {
 
     private static void showFailures() {
         Minecraft client = Minecraft.getInstance();
+
         if (client.player != null) {
-            client.player.sendSystemMessage(Notifications.createFailureListText());
+            client.player.sendSystemMessage(
+                    Notifications.createFailureListText()
+            );
         }
     }
 
