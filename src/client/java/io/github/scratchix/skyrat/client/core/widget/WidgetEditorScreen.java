@@ -1,8 +1,9 @@
 package io.github.scratchix.skyrat.client.core.widget;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public class WidgetEditorScreen extends Screen {
@@ -19,33 +20,35 @@ public class WidgetEditorScreen extends Screen {
     private int dragOffsetY;
 
     public WidgetEditorScreen() {
-        super(Text.literal("SkyRat Widget Editor"));
+        super(Component.literal("SkyRat Widget Editor"));
     }
 
     @Override
-    public void render(
-            DrawContext context,
+    public void extractRenderState(
+            GuiGraphicsExtractor extractor,
             int mouseX,
             int mouseY,
             float delta
     ) {
-        context.fill(0, 0, width, height, BACKGROUND);
+        super.extractRenderState(extractor, mouseX, mouseY, delta);
 
-        context.fill(20, 20, width - 20, 62, PANEL);
-        context.fill(20, 20, width - 20, 21, BORDER);
+        extractor.fill(0, 0, width, height, BACKGROUND);
 
-        context.drawText(
-                textRenderer,
-                "SkyRat Widget Editor",
+        extractor.fill(20, 20, width - 20, 62, PANEL);
+        extractor.fill(20, 20, width - 20, 21, BORDER);
+
+        extractor.text(
+                font,
+                Component.literal("SkyRat Widget Editor"),
                 34,
                 34,
                 TEXT,
                 true
         );
 
-        context.drawText(
-                textRenderer,
-                "Drag widgets to reposition them. Positions are saved automatically.",
+        extractor.text(
+                font,
+                Component.literal("Drag widgets to reposition them. Positions are saved automatically."),
                 34,
                 49,
                 TEXT_MUTED,
@@ -60,7 +63,7 @@ public class WidgetEditorScreen extends Screen {
             int x = WidgetManager.getX(widget);
             int y = WidgetManager.getY(widget);
 
-            context.fill(
+            extractor.fill(
                     x,
                     y,
                     x + widget.getWidth(),
@@ -68,7 +71,7 @@ public class WidgetEditorScreen extends Screen {
                     PANEL
             );
 
-            context.fill(
+            extractor.fill(
                     x,
                     y,
                     x + widget.getWidth(),
@@ -76,9 +79,9 @@ public class WidgetEditorScreen extends Screen {
                     PURPLE
             );
 
-            context.drawText(
-                    textRenderer,
-                    widget.getId(),
+            extractor.text(
+                    font,
+                    Component.literal(widget.getId()),
                     x + 6,
                     y + 6,
                     TEXT,
@@ -86,9 +89,9 @@ public class WidgetEditorScreen extends Screen {
             );
         }
 
-        context.drawText(
-                textRenderer,
-                "ESC to close",
+        extractor.text(
+                font,
+                Component.literal("ESC to close"),
                 34,
                 height - 28,
                 TEXT_MUTED,
@@ -98,13 +101,15 @@ public class WidgetEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(
-            double mouseX,
-            double mouseY,
-            int button
+            MouseButtonEvent event,
+            boolean doubleClick
     ) {
-        if (button != GLFW.GLFW_MOUSE_BUTTON_1) {
-            return super.mouseClicked(mouseX, mouseY, button);
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_1) {
+            return super.mouseClicked(event, doubleClick);
         }
+
+        double mouseX = event.x();
+        double mouseY = event.y();
 
         for (Widget widget : WidgetManager.getWidgets()) {
             int x = WidgetManager.getX(widget);
@@ -121,46 +126,42 @@ public class WidgetEditorScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean mouseDragged(
-            double mouseX,
-            double mouseY,
-            int button,
+            MouseButtonEvent event,
             double deltaX,
             double deltaY
     ) {
         if (draggingWidget != null
-                && button == GLFW.GLFW_MOUSE_BUTTON_1) {
+                && event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
             WidgetManager.setPosition(
                     draggingWidget,
-                    (int) mouseX - dragOffsetX,
-                    (int) mouseY - dragOffsetY
+                    (int) event.x() - dragOffsetX,
+                    (int) event.y() - dragOffsetY
             );
 
             return true;
         }
 
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
     public boolean mouseReleased(
-            double mouseX,
-            double mouseY,
-            int button
+            MouseButtonEvent event
     ) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_1) {
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
             draggingWidget = null;
         }
 
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }
