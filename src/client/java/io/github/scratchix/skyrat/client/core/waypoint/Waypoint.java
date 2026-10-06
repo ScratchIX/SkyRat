@@ -1,6 +1,6 @@
 package io.github.scratchix.skyrat.client.core.waypoint;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public final class Waypoint {
 
