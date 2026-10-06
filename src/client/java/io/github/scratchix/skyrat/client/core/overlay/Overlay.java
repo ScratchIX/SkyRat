@@ -1,7 +1,6 @@
 package io.github.scratchix.skyrat.client.core.overlay;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface Overlay {
 
@@ -11,8 +10,5 @@ public interface Overlay {
         return true;
     }
 
-    void render(
-            DrawContext context,
-            RenderTickCounter tickCounter
-    );
+    void render(GuiGraphicsExtractor extractor);
 }
