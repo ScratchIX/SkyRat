@@ -1,6 +1,6 @@
 package io.github.scratchix.skyrat.client.core.module;
 
-import io.github.scratchix.skyrat.client.feature.qol.LowFireModule;
+import io.github.scratchix.skyrat.client.feature.qol.NoFireModule;
 import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
 import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 
@@ -20,60 +20,38 @@ public final class ModuleManager {
     }
 
     public static void initialize() {
-        if (initialized) {
-            return;
-        }
+        if (initialized) return;
 
-        registerSafely("Low Fire", LowFireModule::new);
+        registerSafely("No Fire", NoFireModule::new);
         registerSafely("Toggle Sprint", ToggleSprintModule::new);
         registerSafely("Stats", StatsModule::new);
 
         initialized = true;
     }
 
-    private static void registerSafely(
-            String expectedName,
-            Supplier<Module> factory
-    ) {
+    private static void registerSafely(String expectedName, Supplier<Module> factory) {
         try {
-            Module module = factory.get();
-            register(module);
+            register(factory.get());
         } catch (Throwable throwable) {
             INITIALIZATION_FAILURES.add(expectedName);
-            System.err.println(
-                    "[SkyRat] Failed to initialize module '" +
-                    expectedName + "': " + throwable.getMessage()
-            );
+            System.err.println("[SkyRat] Failed to initialize module '" + expectedName + "': " + throwable.getMessage());
             throwable.printStackTrace();
         }
     }
 
     public static void register(Module module) {
-        if (module == null) {
-            throw new IllegalArgumentException("Module cannot be null.");
-        }
-
+        if (module == null) throw new IllegalArgumentException("Module cannot be null.");
         if (getModule(module.getName()) != null) {
-            throw new IllegalArgumentException(
-                    "A module named '" + module.getName() +
-                    "' is already registered."
-            );
+            throw new IllegalArgumentException("A module named '" + module.getName() + "' is already registered.");
         }
-
         MODULES.add(module);
     }
 
     public static Module getModule(String name) {
-        if (name == null) {
-            return null;
-        }
-
+        if (name == null) return null;
         for (Module module : MODULES) {
-            if (module.getName().equalsIgnoreCase(name)) {
-                return module;
-            }
+            if (module.getName().equalsIgnoreCase(name)) return module;
         }
-
         return null;
     }
 
@@ -83,26 +61,18 @@ public final class ModuleManager {
 
     public static List<Module> getModules(ModuleCategory category) {
         List<Module> result = new ArrayList<>();
-
         for (Module module : MODULES) {
-            if (module.getCategory() == category) {
-                result.add(module);
-            }
+            if (module.getCategory() == category) result.add(module);
         }
-
         return Collections.unmodifiableList(result);
     }
 
     public static void enableAll() {
-        for (Module module : MODULES) {
-            module.setEnabled(true);
-        }
+        for (Module module : MODULES) module.setEnabled(true);
     }
 
     public static void disableAll() {
-        for (Module module : MODULES) {
-            module.setEnabled(false);
-        }
+        for (Module module : MODULES) module.setEnabled(false);
     }
 
     public static int getModuleCount() {
