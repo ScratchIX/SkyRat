@@ -1,7 +1,6 @@
 package io.github.scratchix.skyrat.client.core.widget;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface Widget {
 
@@ -20,8 +19,7 @@ public interface Widget {
     }
 
     void render(
-            DrawContext context,
-            RenderTickCounter tickCounter,
+            GuiGraphicsExtractor extractor,
             int x,
             int y
     );
