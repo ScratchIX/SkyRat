@@ -5,8 +5,8 @@ import io.github.scratchix.skyrat.client.core.module.Module;
 import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
@@ -25,12 +25,12 @@ public class ToggleSprintModule extends Module {
         EventManager.onClientTick(this::onClientTick);
     }
 
-    private void onClientTick(MinecraftClient client) {
+    private void onClientTick(Minecraft client) {
         if (!isEnabled() || client.player == null) {
             return;
         }
 
-        boolean movingForward = client.options.forwardKey.isPressed();
+        boolean movingForward = client.options.keyUp.isDown();
         boolean shouldSprint = sprintToggled && movingForward;
 
         if (client.player.isSprinting() != shouldSprint) {
@@ -42,12 +42,11 @@ public class ToggleSprintModule extends Module {
     protected void onEnable() {
         sprintToggled = true;
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.player != null) {
-            client.player.sendMessage(
-                    Text.literal("Sprint Toggle ON"),
-                    false
+            client.player.sendSystemMessage(
+                    Component.literal("Sprint Toggle ON")
             );
         }
     }
@@ -56,16 +55,15 @@ public class ToggleSprintModule extends Module {
     protected void onDisable() {
         sprintToggled = false;
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.player != null && client.player.isSprinting()) {
             client.player.setSprinting(false);
         }
 
         if (client.player != null) {
-            client.player.sendMessage(
-                    Text.literal("Sprint Toggle OFF"),
-                    false
+            client.player.sendSystemMessage(
+                    Component.literal("Sprint Toggle OFF")
             );
         }
     }

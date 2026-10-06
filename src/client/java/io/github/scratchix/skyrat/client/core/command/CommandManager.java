@@ -5,11 +5,11 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.scratchix.skyrat.client.SkyRatScreen;
 import io.github.scratchix.skyrat.client.core.notification.Notifications;
 import io.github.scratchix.skyrat.client.core.widget.WidgetEditorScreen;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 public final class CommandManager {
 
@@ -39,37 +39,37 @@ public final class CommandManager {
             CommandDispatcher<FabricClientCommandSource> dispatcher
     ) {
         LiteralArgumentBuilder<FabricClientCommandSource> sr =
-                ClientCommandManager.literal("sr")
+                ClientCommands.literal("sr")
                         .executes(context -> {
                             openGui(0);
                             return 1;
                         });
 
-        sr.then(ClientCommandManager.literal("gui")
+        sr.then(ClientCommands.literal("gui")
                 .executes(context -> {
                     openGui(0);
                     return 1;
                 }));
 
-        sr.then(ClientCommandManager.literal("help")
+        sr.then(ClientCommands.literal("help")
                 .executes(context -> {
                     sendHelp();
                     return 1;
                 }));
 
-        sr.then(ClientCommandManager.literal("update")
+        sr.then(ClientCommands.literal("update")
                 .executes(context -> {
                     showUpdateNotice();
                     return 1;
                 }));
 
-        sr.then(ClientCommandManager.literal("srgui")
+        sr.then(ClientCommands.literal("srgui")
                 .executes(context -> {
                     openWidgetEditor();
                     return 1;
                 }));
 
-        sr.then(ClientCommandManager.literal("failures")
+        sr.then(ClientCommands.literal("failures")
                 .executes(context -> {
                     showFailures();
                     return 1;
@@ -78,7 +78,7 @@ public final class CommandManager {
         for (int i = 0; i < CATEGORY_NAMES.length; i++) {
             final int categoryIndex = i + 1;
 
-            sr.then(ClientCommandManager.literal(CATEGORY_NAMES[i])
+            sr.then(ClientCommands.literal(CATEGORY_NAMES[i])
                     .executes(context -> {
                         openGui(categoryIndex);
                         return 1;
@@ -88,19 +88,19 @@ public final class CommandManager {
         dispatcher.register(sr);
 
         LiteralArgumentBuilder<FabricClientCommandSource> skyrat =
-                ClientCommandManager.literal("skyrat")
+                ClientCommands.literal("skyrat")
                         .executes(context -> {
                             openGui(0);
                             return 1;
                         });
 
-        skyrat.then(ClientCommandManager.literal("gui")
+        skyrat.then(ClientCommands.literal("gui")
                 .executes(context -> {
                     openGui(0);
                     return 1;
                 }));
 
-        skyrat.then(ClientCommandManager.literal("help")
+        skyrat.then(ClientCommands.literal("help")
                 .executes(context -> {
                     sendHelp();
                     return 1;
@@ -130,7 +130,7 @@ public final class CommandManager {
             Runnable action
     ) {
         dispatcher.register(
-                ClientCommandManager.literal(name)
+                ClientCommands.literal(name)
                         .executes(context -> {
                             action.run();
                             return 1;
@@ -139,44 +139,48 @@ public final class CommandManager {
     }
 
     private static void openGui(int categoryIndex) {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.currentScreen == null) {
-            client.setScreen(new SkyRatScreen(categoryIndex));
-        }
+        client.execute(() -> {
+            client.gui.setScreen(
+                    new SkyRatScreen(categoryIndex)
+            );
+        });
     }
 
     private static void openWidgetEditor() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.currentScreen == null) {
-            client.setScreen(new WidgetEditorScreen());
-        }
+        client.execute(() -> {
+            client.gui.setScreen(
+                    new WidgetEditorScreen()
+            );
+        });
     }
 
     private static void sendHelp() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.player == null) {
             return;
         }
 
-        client.player.sendMessage(
-                Text.literal("[SkyRat] Commands:")
-                        .append(Text.literal("\n/sr or /skyrat - Open the SkyRat GUI"))
-                        .append(Text.literal("\n/sr gui - Open the SkyRat GUI"))
-                        .append(Text.literal("\n/sr <category> - Open a module category"))
-                        .append(Text.literal("\n/srgui - Open the widget editor"))
-                        .append(Text.literal("\n/srhelp - Show this help"))
-                        .append(Text.literal("\n/srupdate - Open the future update page"))
+        client.player.sendSystemMessage(
+                Component.literal("[SkyRat] Commands:")
+                        .append(Component.literal("\n/sr or /skyrat - Open the SkyRat GUI"))
+                        .append(Component.literal("\n/sr gui - Open the SkyRat GUI"))
+                        .append(Component.literal("\n/sr <category> - Open a module category"))
+                        .append(Component.literal("\n/srgui - Open the widget editor"))
+                        .append(Component.literal("\n/srhelp - Show this help"))
+                        .append(Component.literal("\n/srupdate - Open the future update page"))
         );
     }
 
     private static void showFailures() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.player != null) {
-            client.player.sendMessage(
+            client.player.sendSystemMessage(
                     Notifications.createFailureListText()
             );
         }

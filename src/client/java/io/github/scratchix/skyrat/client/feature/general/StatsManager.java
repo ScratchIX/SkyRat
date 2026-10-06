@@ -1,7 +1,7 @@
 package io.github.scratchix.skyrat.client.feature.general;
 
 import io.github.scratchix.skyrat.client.core.config.ConfigManager;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -62,7 +62,7 @@ public final class StatsManager {
     }
 
     public static String getValue(StatsStat stat) {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.player == null) {
             return "--";
@@ -83,7 +83,7 @@ public final class StatsManager {
         };
     }
 
-    private static String getSpeed(MinecraftClient client) {
+    private static String getSpeed(Minecraft client) {
         if (client.player == null) {
             return "--";
         }

@@ -1,8 +1,7 @@
 package io.github.scratchix.skyrat.client.core.widget;
 
 import io.github.scratchix.skyrat.client.core.overlay.Overlay;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class WidgetOverlay implements Overlay {
 
@@ -12,10 +11,7 @@ public final class WidgetOverlay implements Overlay {
     }
 
     @Override
-    public void render(
-            DrawContext context,
-            RenderTickCounter tickCounter
-    ) {
-        WidgetManager.renderAll(context, tickCounter);
+    public void render(GuiGraphicsExtractor extractor) {
+        WidgetManager.renderAll(extractor);
     }
 }

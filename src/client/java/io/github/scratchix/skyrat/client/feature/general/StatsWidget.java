@@ -1,9 +1,8 @@
 package io.github.scratchix.skyrat.client.feature.general;
 
 import io.github.scratchix.skyrat.client.core.widget.Widget;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class StatsWidget implements Widget {
 
@@ -20,24 +19,24 @@ public final class StatsWidget implements Widget {
 
     @Override
     public int getDefaultX() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.getWindow() == null) {
             return 400;
         }
 
-        return client.getWindow().getScaledWidth() / 2 - 50;
+        return client.getWindow().getGuiScaledWidth() / 2 - 50;
     }
 
     @Override
     public int getDefaultY() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         if (client.getWindow() == null) {
             return 300;
         }
 
-        return client.getWindow().getScaledHeight() / 2;
+        return client.getWindow().getGuiScaledHeight() / 2;
     }
 
     @Override
@@ -62,17 +61,12 @@ public final class StatsWidget implements Widget {
 
     @Override
     public void render(
-            DrawContext context,
-            RenderTickCounter tickCounter,
+            GuiGraphicsExtractor extractor,
             int x,
             int y
     ) {
-        MinecraftClient client =
-                MinecraftClient.getInstance();
-
-        if (client.textRenderer == null) {
-            return;
-        }
+        Minecraft client =
+                Minecraft.getInstance();
 
         int background = 0xCC101014;
         int border = 0xFF292932;
@@ -80,7 +74,7 @@ public final class StatsWidget implements Widget {
         int text = 0xFFF2F2F5;
         int secondary = 0xFF8E8E98;
 
-        context.fill(
+        extractor.fill(
                 x,
                 y,
                 x + getWidth(),
@@ -88,7 +82,7 @@ public final class StatsWidget implements Widget {
                 background
         );
 
-        context.fill(
+        extractor.fill(
                 x,
                 y,
                 x + 2,
@@ -96,7 +90,7 @@ public final class StatsWidget implements Widget {
                 accent
         );
 
-        context.fill(
+        extractor.fill(
                 x + 2,
                 y,
                 x + getWidth(),
@@ -104,8 +98,8 @@ public final class StatsWidget implements Widget {
                 border
         );
 
-        context.drawText(
-                client.textRenderer,
+        extractor.text(
+                client.font,
                 stat.getIcon(),
                 x + 8,
                 y + 7,
@@ -113,8 +107,8 @@ public final class StatsWidget implements Widget {
                 false
         );
 
-        context.drawText(
-                client.textRenderer,
+        extractor.text(
+                client.font,
                 stat.getDisplayName(),
                 x + 24,
                 y + 4,
@@ -126,10 +120,10 @@ public final class StatsWidget implements Widget {
                 StatsManager.getValue(stat);
 
         int valueWidth =
-                client.textRenderer.getWidth(value);
+                client.font.width(value);
 
-        context.drawText(
-                client.textRenderer,
+        extractor.text(
+                client.font,
                 value,
                 x + getWidth() - valueWidth - 8,
                 y + 4,

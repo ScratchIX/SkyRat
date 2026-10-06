@@ -1,9 +1,10 @@
 package io.github.scratchix.skyrat.client.feature.general;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,14 +31,14 @@ public final class StatsSettingsScreen extends Screen {
     private final Screen parent;
 
     private final List<StatsStat> visibleStats = new ArrayList<>();
-    private final List<ButtonWidget> statButtons = new ArrayList<>();
+    private final List<Button> statButtons = new ArrayList<>();
 
-    private ButtonWidget doneButton;
+    private Button doneButton;
 
     private double scrollOffset = 0.0;
 
     public StatsSettingsScreen(Screen parent) {
-        super(Text.literal("SkyRat Stats"));
+        super(Component.literal("SkyRat Stats"));
         this.parent = parent;
     }
 
@@ -58,14 +59,14 @@ public final class StatsSettingsScreen extends Screen {
     }
 
     private void rebuildButtons() {
-        for (ButtonWidget button : statButtons) {
-            this.remove(button);
+        for (Button button : statButtons) {
+            removeWidget(button);
         }
 
         statButtons.clear();
 
         if (doneButton != null) {
-            this.remove(doneButton);
+            removeWidget(doneButton);
             doneButton = null;
         }
 
@@ -82,10 +83,10 @@ public final class StatsSettingsScreen extends Screen {
                 contentY += CATEGORY_HEIGHT;
             }
 
-            ButtonWidget button = ButtonWidget.builder(
-                    Text.empty(),
+            Button button = Button.builder(
+                    Component.empty(),
                     clicked -> StatsManager.toggle(stat)
-            ).dimensions(
+            ).bounds(
                     panelX + 18,
                     contentY,
                     PANEL_WIDTH - 36,
@@ -95,7 +96,7 @@ public final class StatsSettingsScreen extends Screen {
             button.setAlpha(0.0F);
 
             statButtons.add(button);
-            this.addDrawableChild(button);
+            addRenderableWidget(button);
 
             contentY += ROW_HEIGHT;
         }
@@ -103,10 +104,10 @@ public final class StatsSettingsScreen extends Screen {
         int doneX = panelX + PANEL_WIDTH + 17;
         int doneY = height - 48;
 
-        doneButton = ButtonWidget.builder(
-                Text.literal("Done"),
+        doneButton = Button.builder(
+                Component.literal("Done"),
                 clicked -> returnToParent()
-        ).dimensions(
+        ).bounds(
                 doneX,
                 doneY,
                 90,
@@ -115,12 +116,12 @@ public final class StatsSettingsScreen extends Screen {
 
         doneButton.setAlpha(0.0F);
 
-        this.addDrawableChild(doneButton);
+        addRenderableWidget(doneButton);
     }
 
     private void returnToParent() {
-        if (client != null) {
-            client.setScreen(parent);
+        if (minecraft != null) {
+            minecraft.gui.setScreen(parent);
         }
     }
 
@@ -135,12 +136,11 @@ public final class StatsSettingsScreen extends Screen {
         int listTop = 35 + HEADER_HEIGHT;
         int listBottom = height - BOTTOM_HEIGHT;
 
-        if (
-                mouseX >= panelX
-                        && mouseX <= panelX + PANEL_WIDTH
-                        && mouseY >= listTop
-                        && mouseY <= listBottom
-        ) {
+        if (mouseX >= panelX
+                && mouseX <= panelX + PANEL_WIDTH
+                && mouseY >= listTop
+                && mouseY <= listBottom) {
+
             scrollOffset -= verticalAmount * 25.0;
 
             double maxScroll = getMaxScroll();
@@ -203,7 +203,7 @@ public final class StatsSettingsScreen extends Screen {
                 contentY += CATEGORY_HEIGHT;
             }
 
-            ButtonWidget button = statButtons.get(i);
+            Button button = statButtons.get(i);
 
             button.setX(panelX + 18);
             button.setY(
@@ -215,13 +215,20 @@ public final class StatsSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(
-            DrawContext context,
+    public void extractRenderState(
+            GuiGraphicsExtractor extractor,
             int mouseX,
             int mouseY,
             float delta
     ) {
-        context.fill(
+        super.extractRenderState(
+                extractor,
+                mouseX,
+                mouseY,
+                delta
+        );
+
+        extractor.fill(
                 0,
                 0,
                 width,
@@ -231,7 +238,7 @@ public final class StatsSettingsScreen extends Screen {
 
         int panelX = (width - PANEL_WIDTH) / 2;
 
-        context.fill(
+        extractor.fill(
                 panelX,
                 35,
                 panelX + PANEL_WIDTH,
@@ -239,7 +246,7 @@ public final class StatsSettingsScreen extends Screen {
                 PANEL
         );
 
-        context.fill(
+        extractor.fill(
                 panelX,
                 35,
                 panelX + PANEL_WIDTH,
@@ -247,8 +254,8 @@ public final class StatsSettingsScreen extends Screen {
                 BORDER
         );
 
-        context.drawText(
-                textRenderer,
+        extractor.text(
+                font,
                 "Stats",
                 panelX + 20,
                 48,
@@ -256,8 +263,8 @@ public final class StatsSettingsScreen extends Screen {
                 true
         );
 
-        context.drawText(
-                textRenderer,
+        extractor.text(
+                font,
                 "Choose which statistics appear on the HUD.",
                 panelX + 20,
                 65,
@@ -268,7 +275,7 @@ public final class StatsSettingsScreen extends Screen {
         int listTop = 35 + HEADER_HEIGHT;
         int listBottom = height - BOTTOM_HEIGHT;
 
-        context.enableScissor(
+        extractor.enableScissor(
                 panelX + 1,
                 listTop,
                 panelX + PANEL_WIDTH - 1,
@@ -286,8 +293,8 @@ public final class StatsSettingsScreen extends Screen {
                 int categoryY =
                         (int) (contentY - scrollOffset);
 
-                context.drawText(
-                        textRenderer,
+                extractor.text(
+                        font,
                         stat.getCategory(),
                         panelX + 24,
                         categoryY + 7,
@@ -311,7 +318,7 @@ public final class StatsSettingsScreen extends Screen {
                             && mouseY <= rowY + ROW_HEIGHT;
 
             if (hovered) {
-                context.fill(
+                extractor.fill(
                         panelX + 18,
                         rowY,
                         panelX + PANEL_WIDTH - 18,
@@ -320,8 +327,8 @@ public final class StatsSettingsScreen extends Screen {
                 );
             }
 
-            context.drawText(
-                    textRenderer,
+            extractor.text(
+                    font,
                     stat.getIcon(),
                     panelX + 28,
                     rowY + 8,
@@ -329,8 +336,8 @@ public final class StatsSettingsScreen extends Screen {
                     false
             );
 
-            context.drawText(
-                    textRenderer,
+            extractor.text(
+                    font,
                     stat.getDisplayName(),
                     panelX + 50,
                     rowY + 8,
@@ -343,8 +350,8 @@ public final class StatsSettingsScreen extends Screen {
                             ? "ON"
                             : "OFF";
 
-            context.drawText(
-                    textRenderer,
+            extractor.text(
+                    font,
                     state,
                     panelX + PANEL_WIDTH - 62,
                     rowY + 8,
@@ -355,7 +362,7 @@ public final class StatsSettingsScreen extends Screen {
             contentY += ROW_HEIGHT;
         }
 
-        context.disableScissor();
+        extractor.disableScissor();
 
         double maxScroll = getMaxScroll();
 
@@ -389,7 +396,7 @@ public final class StatsSettingsScreen extends Screen {
                                     * (scrollOffset / maxScroll)
                     );
 
-            context.fill(
+            extractor.fill(
                     trackX,
                     trackTop,
                     trackX + 3,
@@ -397,7 +404,7 @@ public final class StatsSettingsScreen extends Screen {
                     BORDER
             );
 
-            context.fill(
+            extractor.fill(
                     trackX,
                     thumbY,
                     trackX + 3,
@@ -406,7 +413,7 @@ public final class StatsSettingsScreen extends Screen {
             );
         }
 
-        context.fill(
+        extractor.fill(
                 panelX,
                 height - BOTTOM_HEIGHT,
                 panelX + PANEL_WIDTH,
@@ -414,22 +421,15 @@ public final class StatsSettingsScreen extends Screen {
                 BORDER
         );
 
-        super.render(
-                context,
-                mouseX,
-                mouseY,
-                delta
-        );
-
         drawDoneButton(
-                context,
+                extractor,
                 mouseX,
                 mouseY
         );
     }
 
     private void drawDoneButton(
-            DrawContext context,
+            GuiGraphicsExtractor extractor,
             int mouseX,
             int mouseY
     ) {
@@ -447,7 +447,7 @@ public final class StatsSettingsScreen extends Screen {
                         && mouseY >= y
                         && mouseY <= y + buttonHeight;
 
-        context.fill(
+        extractor.fill(
                 x,
                 y,
                 x + buttonWidth,
@@ -457,7 +457,7 @@ public final class StatsSettingsScreen extends Screen {
                         : PANEL
         );
 
-        context.fill(
+        extractor.fill(
                 x,
                 y,
                 x + buttonWidth,
@@ -465,10 +465,10 @@ public final class StatsSettingsScreen extends Screen {
                 PURPLE
         );
 
-        int textWidth = textRenderer.getWidth("Done");
+        int textWidth = font.width("Done");
 
-        context.drawText(
-                textRenderer,
+        extractor.text(
+                font,
                 "Done",
                 x + (buttonWidth - textWidth) / 2,
                 y + 9,
@@ -480,12 +480,12 @@ public final class StatsSettingsScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         returnToParent();
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }
