@@ -1,72 +1,82 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-    id 'maven-publish'
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
 }
 
 repositories {
-    // Loom provides the repositories needed for Minecraft/Fabric.
+	// Loom provides the repositories needed for Minecraft/Fabric.
 }
 
 loom {
-    splitEnvironmentSourceSets()
-    mods {
-        "skyrat" {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
-        }
-    }
+	splitEnvironmentSourceSets()
+
+	mods {
+		"skyrat" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
 }
 
 fabricApi {
-    configureDataGeneration {
-        client = true
-        modId = "skyrat"
-    }
+	configureDataGeneration {
+		client = true
+		modId = "skyrat"
+	}
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 processResources {
-    def version = project.version
-    def minecraftVersion = project.minecraft_version
-    def loaderVersion = project.loader_version
-    inputs.property "version", version
-    inputs.property "minecraft_version", minecraftVersion
-    inputs.property "loader_version", loaderVersion
-    filesMatching("fabric.mod.json") {
-        expand(version: version, minecraft_version: minecraftVersion, loader_version: loaderVersion)
-    }
+	def version = project.version
+	def minecraftVersion = project.minecraft_version
+	def loaderVersion = project.loader_version
+
+	inputs.property "version", version
+	inputs.property "minecraft_version", minecraftVersion
+	inputs.property "loader_version", loaderVersion
+
+	filesMatching("fabric.mod.json") {
+		expand(
+				version: version,
+				minecraft_version: minecraftVersion,
+				loader_version: loaderVersion
+		)
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 25
+	it.options.release = 25
 }
 
 java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
-    def projectName = project.name
-    inputs.property "projectName", projectName
-    from("LICENSE") {
-        rename { "${it}_${projectName}" }
-    }
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_${projectName}" }
+	}
 }
 
 publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            from components.java
-        }
-    }
-    repositories {
-        // Add publishing repositories here if needed.
-    }
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+
+	repositories {
+		// Add publishing repositories here if needed.
+	}
 }
