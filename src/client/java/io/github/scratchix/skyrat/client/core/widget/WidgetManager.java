@@ -1,8 +1,7 @@
 package io.github.scratchix.skyrat.client.core.widget;
 
 import io.github.scratchix.skyrat.client.core.config.ConfigManager;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -79,8 +78,7 @@ public final class WidgetManager {
     }
 
     public static void renderAll(
-            DrawContext context,
-            RenderTickCounter tickCounter
+            GuiGraphicsExtractor extractor
     ) {
         for (Widget widget : WIDGETS) {
             if (!widget.isVisible()) {
@@ -89,15 +87,14 @@ public final class WidgetManager {
 
             try {
                 widget.render(
-                        context,
-                        tickCounter,
+                        extractor,
                         getX(widget),
                         getY(widget)
                 );
             } catch (Throwable throwable) {
                 System.err.println(
                         "[SkyRat] Widget '" + widget.getId() +
-                        "' failed to render: " + throwable.getMessage()
+                                "' failed to render: " + throwable.getMessage()
                 );
             }
         }
