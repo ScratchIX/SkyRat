@@ -7,7 +7,6 @@
   "authors": ["ScratchIX"],
   "contact": {},
   "license": "All-Rights-Reserved",
-  "icon": "assets/skyrat/icon.png",
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
