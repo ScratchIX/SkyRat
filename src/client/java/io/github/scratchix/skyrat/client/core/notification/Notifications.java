@@ -1,9 +1,10 @@
 package io.github.scratchix.skyrat.client.core.notification;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -33,10 +34,10 @@ public final class Notifications {
         SINKS.put(
                 NotificationDestination.CHAT,
                 (level, message) -> {
-                    MinecraftClient client = MinecraftClient.getInstance();
+                    Minecraft client = Minecraft.getInstance();
 
                     if (client.player != null) {
-                        client.player.sendMessage(message, false);
+                        client.player.sendSystemMessage(message);
                     }
                 }
         );
@@ -44,10 +45,10 @@ public final class Notifications {
         SINKS.put(
                 NotificationDestination.ACTION_BAR,
                 (level, message) -> {
-                    MinecraftClient client = MinecraftClient.getInstance();
+                    Minecraft client = Minecraft.getInstance();
 
                     if (client.player != null) {
-                        client.player.sendMessage(message, true);
+                        client.player.sendOverlayMessage(message);
                     }
                 }
         );
@@ -91,7 +92,7 @@ public final class Notifications {
 
         sink.display(
                 level,
-                format(level, Text.literal(message))
+                format(level, Component.literal(message))
         );
     }
 
@@ -110,16 +111,16 @@ public final class Notifications {
             return;
         }
 
-        Text message = Text.literal(
+        Component message = Component.literal(
                 failedFeatures.length + " features failed to load. "
         ).append(
-                Text.literal("[View failures]")
-                        .styled(style -> style
+                Component.literal("[View failures]")
+                        .withStyle(style -> style
                                 .withColor(COLORS.get(NotificationLevel.WARNING))
-                                .withUnderline(true)
+                                .withUnderlined(true)
                                 .withClickEvent(new ClickEvent.RunCommand("/sr failures"))
                                 .withHoverEvent(new HoverEvent.ShowText(
-                                        Text.literal("Click to view failed features.")
+                                        Component.literal("Click to view failed features.")
                                 )))
         );
 
@@ -128,10 +129,10 @@ public final class Notifications {
         NotificationSink sink = SINKS.get(NotificationDestination.CHAT);
 
         if (sink != null) {
-            sink.display(NotificationLevel.WARNING, format(
+            sink.display(
                     NotificationLevel.WARNING,
-                    message
-            ));
+                    format(NotificationLevel.WARNING, message)
+            );
         }
     }
 
@@ -139,17 +140,17 @@ public final class Notifications {
         return failedFeatures.clone();
     }
 
-    public static Text createFailureListText() {
+    public static MutableComponent createFailureListText() {
         if (failedFeatures.length == 0) {
-            return Text.literal("No feature failures were recorded.");
+            return Component.literal("No feature failures were recorded.");
         }
 
-        Text result = Text.literal("SkyRat feature load failures:");
+        MutableComponent result = Component.literal("SkyRat feature load failures:");
 
         for (String feature : failedFeatures) {
             result.append(
-                    Text.literal("\n• " + feature)
-                            .styled(style -> style.withColor(
+                    Component.literal("\n• " + feature)
+                            .withStyle(style -> style.withColor(
                                     COLORS.get(NotificationLevel.WARNING)
                             ))
             );
@@ -158,13 +159,21 @@ public final class Notifications {
         return result;
     }
 
-    private static Text format(NotificationLevel level, Text message) {
-        int color = COLORS.getOrDefault(level, COLORS.get(NotificationLevel.INFO));
+    private static Component format(
+            NotificationLevel level,
+            Component message
+    ) {
+        int color = COLORS.getOrDefault(
+                level,
+                COLORS.get(NotificationLevel.INFO)
+        );
 
-        return Text.literal("[SkyRat] ")
-                .styled(style -> style.withColor(0xFF9B5CFF))
+        return Component.literal("[SkyRat] ")
+                .withStyle(style -> style.withColor(0xFF9B5CFF))
                 .append(
-                        message.copy().styled(style -> style.withColor(color))
+                        message.copy().withStyle(
+                                style -> style.withColor(color)
+                        )
                 );
     }
 }
