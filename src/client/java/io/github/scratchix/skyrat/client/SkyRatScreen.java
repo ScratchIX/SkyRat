@@ -4,11 +4,11 @@ import io.github.scratchix.skyrat.client.core.keybind.KeybindManager;
 import io.github.scratchix.skyrat.client.core.module.Module;
 import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
 import io.github.scratchix.skyrat.client.core.module.ModuleManager;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 import io.github.scratchix.skyrat.client.feature.general.StatsSettingsScreen;
@@ -40,9 +40,9 @@ public class SkyRatScreen extends Screen {
             "Fishing", "Combat", "QoL", "Settings"
     };
 
-    private final List<ButtonWidget> moduleButtons = new ArrayList<>();
-    private final List<ButtonWidget> keybindButtons = new ArrayList<>();
-    private final List<ButtonWidget> settingsButtons = new ArrayList<>();
+    private final List<Button> moduleButtons = new ArrayList<>();
+    private final List<Button> keybindButtons = new ArrayList<>();
+    private final List<Button> settingsButtons = new ArrayList<>();
 
     private Module listeningModule = null;
     private long lastKeybindCheck = 0L;
@@ -54,7 +54,7 @@ public class SkyRatScreen extends Screen {
     }
 
     public SkyRatScreen(int selectedCategory) {
-        super(Text.literal("SkyRat"));
+        super(Component.literal("SkyRat"));
 
         if (selectedCategory < 0 || selectedCategory >= categories.length) {
             this.selectedCategory = 0;
@@ -67,29 +67,29 @@ public class SkyRatScreen extends Screen {
     protected void init() {
         super.init();
 
-        ButtonWidget closeButton = ButtonWidget.builder(
-                Text.empty(),
-                button -> this.close()
-        ).dimensions(
+        Button closeButton = Button.builder(
+                Component.empty(),
+                button -> Minecraft.getInstance().gui.setScreen(null)
+        ).bounds(
                 this.width - 38, 19, CLOSE_SIZE, CLOSE_SIZE
         ).build();
 
         closeButton.setAlpha(0.0F);
-        this.addDrawableChild(closeButton);
+        this.addRenderableWidget(closeButton);
 
         for (int i = 0; i < categories.length; i++) {
             final int categoryIndex = i;
             int y = CATEGORY_START_Y + (i * CATEGORY_HEIGHT);
 
-            ButtonWidget categoryButton = ButtonWidget.builder(
-                    Text.empty(),
+            Button categoryButton = Button.builder(
+                    Component.empty(),
                     button -> selectCategory(categoryIndex)
-            ).dimensions(
+            ).bounds(
                     14, y, SIDEBAR_WIDTH - 28, 28
             ).build();
 
             categoryButton.setAlpha(0.0F);
-            this.addDrawableChild(categoryButton);
+            this.addRenderableWidget(categoryButton);
         }
 
         rebuildModuleButtons();
@@ -98,18 +98,18 @@ public class SkyRatScreen extends Screen {
     private void selectCategory(int categoryIndex) {
         selectedCategory = categoryIndex;
 
-        for (ButtonWidget button : moduleButtons) {
-            this.remove(button);
+        for (Button button : moduleButtons) {
+            this.removeWidget(button);
         }
 
         moduleButtons.clear();
 
-        for (ButtonWidget button : keybindButtons) {
-            this.remove(button);
+        for (Button button : keybindButtons) {
+            this.removeWidget(button);
         }
 
-        for (ButtonWidget button : settingsButtons) {
-            this.remove(button);
+        for (Button button : settingsButtons) {
+            this.removeWidget(button);
         }
 
         settingsButtons.clear();
@@ -142,10 +142,10 @@ public class SkyRatScreen extends Screen {
 
             int rowY = panelY + 48 + (i * 44);
 
-            ButtonWidget toggleButton = ButtonWidget.builder(
-                    Text.empty(),
+            Button toggleButton = Button.builder(
+                    Component.empty(),
                     button -> module.toggle()
-            ).dimensions(
+            ).bounds(
                     panelX + panelWidth - 82,
                     rowY,
                     64,
@@ -154,15 +154,15 @@ public class SkyRatScreen extends Screen {
 
             toggleButton.setAlpha(0.0F);
             moduleButtons.add(toggleButton);
-            this.addDrawableChild(toggleButton);
+            this.addRenderableWidget(toggleButton);
 
             if (module instanceof StatsModule) {
-                ButtonWidget settingsButton = ButtonWidget.builder(
-                        Text.empty(),
-                        button -> this.client.setScreen(
+                Button settingsButton = Button.builder(
+                        Component.empty(),
+                        button -> Minecraft.getInstance().gui.setScreen(
                                 new StatsSettingsScreen(this)
                         )
-                ).dimensions(
+                ).bounds(
                         panelX + panelWidth - 112,
                         rowY,
                         24,
@@ -172,14 +172,14 @@ public class SkyRatScreen extends Screen {
                 settingsButton.setAlpha(0.0F);
 
                 settingsButtons.add(settingsButton);
-                this.addDrawableChild(settingsButton);
+                this.addRenderableWidget(settingsButton);
             }
 
             if (KeybindManager.hasKeybind(module)) {
-                ButtonWidget keybindButton = ButtonWidget.builder(
-                        Text.empty(),
+                Button keybindButton = Button.builder(
+                        Component.empty(),
                         button -> startKeybindListening(module)
-                ).dimensions(
+                ).bounds(
                         panelX + panelWidth - 175,
                         rowY,
                         82,
@@ -188,7 +188,7 @@ public class SkyRatScreen extends Screen {
 
                 keybindButton.setAlpha(0.0F);
                 keybindButtons.add(keybindButton);
-                this.addDrawableChild(keybindButton);
+                this.addRenderableWidget(keybindButton);
             }
         }
     }
@@ -212,12 +212,7 @@ public class SkyRatScreen extends Screen {
     }
 
     @Override
-    public void render(
-            DrawContext context,
-            int mouseX,
-            int mouseY,
-            float delta
-    ) {
+    public void extractRenderState(\n            GuiGraphicsExtractor context,\n            int mouseX,\n            int mouseY,\n            float delta\n    ) {
         checkForKeybindInput();
 
         context.fill(
@@ -244,8 +239,8 @@ public class SkyRatScreen extends Screen {
                 BORDER
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 "SkyRat",
                 18,
                 22,
@@ -253,8 +248,8 @@ public class SkyRatScreen extends Screen {
                 true
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 "SKYBLOCK CLIENT",
                 18,
                 40,
@@ -306,8 +301,8 @@ public class SkyRatScreen extends Screen {
                               ? TEXT_SECONDARY
                               : TEXT_MUTED;
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     categories[i],
                     28,
                     y + 9,
@@ -318,8 +313,8 @@ public class SkyRatScreen extends Screen {
 
         int contentX = SIDEBAR_WIDTH + 1;
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 categories[selectedCategory],
                 contentX + 28,
                 24,
@@ -327,8 +322,8 @@ public class SkyRatScreen extends Screen {
                 true
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 "SkyRat Client",
                 contentX + 28,
                 43,
@@ -451,7 +446,7 @@ public class SkyRatScreen extends Screen {
     }
 
     private void drawCategoryContent(
-            DrawContext context,
+            GuiGraphicsExtractor context,
             int contentX,
             int mouseX,
             int mouseY
@@ -469,8 +464,8 @@ public class SkyRatScreen extends Screen {
                     100
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Welcome to SkyRat",
                     panelX + 18,
                     panelY + 18,
@@ -478,8 +473,8 @@ public class SkyRatScreen extends Screen {
                     true
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Your all-in-one Hypixel SkyBlock client.",
                     panelX + 18,
                     panelY + 40,
@@ -487,8 +482,8 @@ public class SkyRatScreen extends Screen {
                     false
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Modules and features will appear here.",
                     panelX + 18,
                     panelY + 58,
@@ -510,8 +505,8 @@ public class SkyRatScreen extends Screen {
                     100
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Work In Progress",
                     panelX + 18,
                     panelY + 18,
@@ -519,8 +514,8 @@ public class SkyRatScreen extends Screen {
                     true
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Features for this category will be added here.",
                     panelX + 18,
                     panelY + 40,
@@ -528,8 +523,8 @@ public class SkyRatScreen extends Screen {
                     false
             );
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Category: " + categories[selectedCategory],
                     panelX + 18,
                     panelY + 61,
@@ -557,8 +552,8 @@ public class SkyRatScreen extends Screen {
                 panelHeight
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 modules.isEmpty()
                         ? "No features yet"
                         : "Features",
@@ -569,8 +564,8 @@ public class SkyRatScreen extends Screen {
         );
 
         if (modules.isEmpty()) {
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     "Features for this category will be added here.",
                     panelX + 18,
                     panelY + 40,
@@ -603,8 +598,8 @@ public class SkyRatScreen extends Screen {
                 );
             }
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     module.getName(),
                     panelX + 22,
                     rowY + 4,
@@ -632,8 +627,8 @@ public class SkyRatScreen extends Screen {
                                 )
                         );
 
-                context.drawText(
-                        this.textRenderer,
+                context.text(
+                        this.font,
                         keyName,
                         panelX + panelWidth - 153,
                         rowY + 4,
@@ -642,8 +637,8 @@ public class SkyRatScreen extends Screen {
                 );
             }
 
-            context.drawText(
-                    this.textRenderer,
+            context.text(
+                    this.font,
                     status,
                     panelX + panelWidth - 58,
                     rowY + 4,
@@ -658,8 +653,8 @@ public class SkyRatScreen extends Screen {
                 int gearY =
                         rowY + 7;
 
-                context.drawText(
-                        this.textRenderer,
+                context.text(
+                        this.font,
                         "⚙",
                         gearX,
                         gearY,
@@ -702,7 +697,7 @@ public class SkyRatScreen extends Screen {
     }
 
     private void drawKeybindListeningOverlay(
-            DrawContext context
+            GuiGraphicsExtractor context
     ) {
         context.fill(
                 0,
@@ -725,8 +720,8 @@ public class SkyRatScreen extends Screen {
                 boxHeight
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 "Set Keybind",
                 boxX + 18,
                 boxY + 18,
@@ -734,8 +729,8 @@ public class SkyRatScreen extends Screen {
                 true
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 listeningModule.getName(),
                 boxX + 18,
                 boxY + 38,
@@ -743,8 +738,8 @@ public class SkyRatScreen extends Screen {
                 false
         );
 
-        context.drawText(
-                this.textRenderer,
+        context.text(
+                this.font,
                 "Press a key • Backspace = NONE • Esc = Cancel",
                 boxX + 18,
                 boxY + 58,
@@ -762,8 +757,8 @@ public class SkyRatScreen extends Screen {
             return;
         }
 
-        MinecraftClient client =
-                MinecraftClient.getInstance();
+        Minecraft client =
+                Minecraft.getInstance();
 
         if (client.getWindow() == null) {
             return;
@@ -825,7 +820,7 @@ public class SkyRatScreen extends Screen {
     }
 
     private void drawPanel(
-            DrawContext context,
+            GuiGraphicsExtractor context,
             int x,
             int y,
             int width,
@@ -873,7 +868,7 @@ public class SkyRatScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }
