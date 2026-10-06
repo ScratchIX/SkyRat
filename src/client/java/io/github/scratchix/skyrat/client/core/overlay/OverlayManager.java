@@ -1,8 +1,8 @@
 package io.github.scratchix.skyrat.client.core.overlay;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +21,11 @@ public final class OverlayManager {
             return;
         }
 
-        HudRenderCallback.EVENT.register(OverlayManager::render);
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("skyrat", "overlays"),
+                OverlayManager::render
+        );
+
         initialized = true;
     }
 
@@ -58,8 +62,8 @@ public final class OverlayManager {
     }
 
     private static void render(
-            DrawContext context,
-            RenderTickCounter tickCounter
+            GuiGraphicsExtractor extractor,
+            net.minecraft.client.DeltaTracker deltaTracker
     ) {
         for (Overlay overlay : OVERLAYS) {
             if (!overlay.isVisible()) {
@@ -67,11 +71,11 @@ public final class OverlayManager {
             }
 
             try {
-                overlay.render(context, tickCounter);
+                overlay.render(extractor);
             } catch (Throwable throwable) {
                 System.err.println(
                         "[SkyRat] Overlay '" + overlay.getId() +
-                        "' failed to render: " + throwable.getMessage()
+                                "' failed to render: " + throwable.getMessage()
                 );
             }
         }
