@@ -1,7 +1,7 @@
 package io.github.scratchix.skyrat.client.feature.general;
 
 import io.github.scratchix.skyrat.client.core.config.ConfigManager;
-import net.minecraft.client.Minecraft;
+import io.github.scratchix.skyrat.client.core.skyblock.SkyblockStats;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -24,10 +24,7 @@ public final class StatsManager {
         return ENABLED_STATS.getOrDefault(stat, true);
     }
 
-    public static void setEnabled(
-            StatsStat stat,
-            boolean enabled
-    ) {
+    public static void setEnabled(StatsStat stat, boolean enabled) {
         if (stat == null) {
             return;
         }
@@ -35,10 +32,7 @@ public final class StatsManager {
         ENABLED_STATS.put(stat, enabled);
 
         if (ConfigManager.isReady()) {
-            ConfigManager.setStatEnabled(
-                    stat.name(),
-                    enabled
-            );
+            ConfigManager.setStatEnabled(stat.name(), enabled);
         }
     }
 
@@ -53,48 +47,94 @@ public final class StatsManager {
         for (StatsStat stat : StatsStat.values()) {
             Boolean enabled = saved.get(stat.name());
 
-            if (enabled == null) {
-                ENABLED_STATS.put(stat, true);
-            } else {
-                ENABLED_STATS.put(stat, enabled);
-            }
+            ENABLED_STATS.put(
+                    stat,
+                    enabled == null ? true : enabled
+            );
         }
     }
 
-    public static String getValue(StatsStat stat) {
-        Minecraft client = Minecraft.getInstance();
+    public static double getNumericValue(StatsStat stat) {
+        return SkyblockStats.get(stat);
+    }
 
-        if (client.player == null) {
+    public static boolean hasValue(StatsStat stat) {
+        return SkyblockStats.hasValue(stat);
+    }
+
+    public static String getValue(StatsStat stat) {
+        if (stat == null || !SkyblockStats.hasData()) {
             return "--";
         }
 
         return switch (stat) {
-            case HEALTH ->
-                    String.format(
-                            "%.0f",
-                            client.player.getHealth()
-                    );
+            case HEALTH -> {
+                SkyblockStats.Resource health =
+                        SkyblockStats.getHealth();
 
-            case SPEED ->
-                    getSpeed(client);
+                if (health.max() <= 0) {
+                    yield "--";
+                }
 
-            default ->
-                    "--";
+                yield health.current() + "/" + health.max();
+            }
+
+            case MANA -> {
+                SkyblockStats.Resource mana =
+                        SkyblockStats.getMana();
+
+                if (mana.max() <= 0) {
+                    yield "--";
+                }
+
+                if (mana.extra() > 0) {
+                    yield mana.current()
+                            + "/"
+                            + mana.max()
+                            + " +"
+                            + mana.extra();
+                }
+
+                yield mana.current() + "/" + mana.max();
+            }
+
+            case VITALITY -> {
+                SkyblockStats.Resource vitality =
+                        SkyblockStats.getVitality();
+
+                if (vitality.max() <= 0) {
+                    yield "--";
+                }
+
+                yield vitality.current()
+                        + "/"
+                        + vitality.max();
+            }
+
+            case DEFENSE ->
+                    formatNumber(SkyblockStats.get(stat));
+
+            default -> {
+                if (!SkyblockStats.hasValue(stat)) {
+                    yield "--";
+                }
+
+                double value = SkyblockStats.get(stat);
+
+                if (value == 0) {
+                    yield "--";
+                }
+
+                yield formatNumber(value);
+            }
         };
     }
 
-    private static String getSpeed(Minecraft client) {
-        if (client.player == null) {
-            return "--";
+    private static String formatNumber(double value) {
+        if (value == Math.rint(value)) {
+            return String.format("%.0f", value);
         }
 
-        /*
-         * SkyBlock's Speed stat is not the same thing as
-         * Minecraft's movement-speed attribute.
-         *
-         * Until the SkyBlock stat extraction layer is implemented,
-         * do not display a misleading calculated value.
-         */
-        return "--";
+        return String.format("%.2f", value);
     }
 }
