@@ -1,6 +1,6 @@
 # SkyRat Development Roadmap
 
-**Last updated:** 2026-10-12  
+**Last updated:** 2026-10-14  
 **Project:** SkyRat — client-side Hypixel SkyBlock QoL mod  
 **Current target:** Minecraft 1.26.2 / Fabric / Java 25  
 **Purpose:** Private development tracker for the project owner. This is a plan, not a promise that every feature will ship.
@@ -29,7 +29,7 @@ Dates are recorded only where supported by the available history. Older PR summa
 | Action-bar parser | IN PROGRESS | Live resource parsing exists; harden and validate edge cases. |
 | Tab-list parser | IN PROGRESS | Live stat/context parsing exists; broaden supported data and improve reliability. |
 | Island recognition | DONE / VERIFY | The mod can identify the island/area. This is distinct from activity/floor recognition. |
-| Scoreboard parser | NEXT | Dedicated generic scoreboard parser still needs implementation. Core should expose generic scoreboard data. |
+| Scoreboard parser | PREPARING | Empty parser/data directories scaffolded in Core on 2026-10-14. No parser, reader, model or runtime integration exists yet. |
 | Dungeon floor recognition | NEXT AFTER SCOREBOARD | Owner has a proposed fix/approach. Recognition belongs in optional Combat/Dungeons, not Core. |
 | Waypoint framework | DONE FOUNDATION / PLANNED EXPANSION | Shared model/manager exists; coordinate, island context, rendering/editing/persistence and route features need development. |
 | Notifications | DONE FOUNDATION / VERIFY | Central API and startup/module-load reporting are documented in PR #5. |
@@ -72,13 +72,15 @@ These are explicit project requirements.
 
 ## 4. Active work and immediate priorities
 
-The order below reflects the latest project discussion as of **2026-10-12**.
+The order below reflects the latest project discussion as of **2026-10-14**.
 
 ### NEXT 1 — Generic scoreboard parser in Core
-**Status:** NEXT  
+**Status:** PREPARING (directories only; implementation is NEXT)  
 **Target date:** Not scheduled; prioritize next.
 
-- [ ] Inspect the current 1.26.2 code and existing tab/action-bar parsers before designing the parser.
+- [x] Inspect the current 1.26.2 parser/data package layout to place the scaffold alongside existing Skyblock parsers. (2026-10-14)
+- [x] Create empty Git-tracked scoreboard/parser and scoreboard/data directories using .gitkeep files; no Java source or implementation. (2026-10-14)
+- [ ] Inspect the relevant runtime APIs and complete a design review before implementing scoreboard parsing.
 - [ ] Add a generic scoreboard reader/parser in Core that exposes current lines and parsed structured entries.
 - [ ] Separate raw scoreboard capture from interpretation so multiple modules can reuse it.
 - [ ] Handle formatting/color codes, changing lines, missing lines and partial/temporary scoreboard states.
@@ -316,6 +318,7 @@ Exact calendar dates for older milestones were not available in the repository-h
 | Live SkyBlock data foundation | Action-bar/tab-list stat parsing, context-aware availability, area/player-count extraction | PR #9 |
 
 ### Roadmap change log
+- **2026-10-14:** Began scoreboard-parser preparation. Added empty, Git-tracked parser and data directories under the existing Core skyblock package. No Java classes, parsing, data reading, registration or runtime behavior were added; implementation and testing remain pending.
 - **2026-10-12:** Created this consolidated roadmap from available SkyRat conversation context, repository README and recorded PR summaries. Captured completed user-visible features, active parser/widget work, scoreboard-first priority, Combat-owned dungeon-floor recognition, modular distribution rules, and future Alpha/category plans.
 
 When changing status, include the date, evidence (PR/commit/test), and whether the result was build-verified and/or tested in-game. Keep this as the single high-level planning reference; implementation-specific technical notes may live in code comments or separate docs.
