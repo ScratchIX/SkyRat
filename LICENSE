@@ -1,16 +1,122 @@
-SkyRat
-Copyright (c) 2026 ScratchIX
+# SkyRat Free Access License v1.0
 
-All rights reserved.
+Copyright (c) 2026 SkyRat contributors
 
-This license applies only to original source code and original project assets created for the SkyRat project by the copyright holder. It does not grant rights to Minecraft, Fabric, third-party libraries, third-party assets, trademarks, or other material that is not owned by the copyright holder.
+## 1. Definitions
 
-Permission is granted to obtain, view, and use the source code for personal, non-commercial development and evaluation purposes.
+For the purposes of this license:
 
-Except where this license explicitly permits it, no permission is granted to copy, modify, redistribute, publish, sublicense, sell, or otherwise distribute the original SkyRat source code or original project assets, in whole or in substantial part, without prior written permission from the copyright holder.
+- **Software** refers to the original SkyRat project, including its source code, compiled versions, assets, and associated files.
+- **Modified Software** refers to any version of the Software that has been changed, adapted, extended, or otherwise derived from it.
+- **Redistribution** refers to making the Software or Modified Software available to other people, whether through downloads, repositories, websites, or other distribution methods.
+- **Payment for Access** refers to any required payment, subscription, donation, membership, contribution, or other financial condition that must be fulfilled to obtain, download, use, or access the Software or Modified Software.
 
-Any permitted use must retain this copyright notice and this license.
+## 2. Permissions
 
-THE SOFTWARE AND ORIGINAL PROJECT MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE MATERIALS.
+Subject to the conditions of this license, permission is granted to anyone to:
 
-Nothing in this license is intended to restrict rights that cannot lawfully be restricted under applicable law.
+- Use the Software for personal or public purposes.
+- Study and inspect the source code.
+- Copy and modify the Software.
+- Create forks and independent derivative projects.
+- Redistribute the original or Modified Software free of charge.
+- Host the Software on websites, repositories, and mod distribution platforms.
+- Advertise, showcase, and promote the Software.
+- Receive general donations, tips, sponsorships, and advertising revenue associated with websites, platforms, or independent development activities.
+
+These permissions apply worldwide and without requiring prior written permission from the original author.
+
+## 3. Restrictions
+
+The following activities are prohibited:
+
+### 3.1 Selling the Software
+
+You may not sell the original Software or Modified Software.
+
+This includes, but is not limited to:
+
+- Selling downloads or copies.
+- Charging users for access to the Software.
+- Offering the Software through paid subscriptions or memberships.
+- Bundling the Software into a paid product where payment is required to obtain or access it.
+- Requiring payment to unlock features, versions, or functionality of the Software.
+
+### 3.2 Payment-Gated Distribution
+
+You may not make access to the Software or Modified Software conditional on payment.
+
+Examples of prohibited arrangements include:
+
+- Requiring donations to reach a financial goal before releasing a version.
+- Providing downloads exclusively to paying supporters.
+- Giving donors early or exclusive access to releases.
+- Placing downloads behind subscription or membership paywalls.
+- Requiring users to pay to access source code or compiled versions.
+
+### 3.3 Misleading Financial Arrangements
+
+You may not describe payments as voluntary donations, tips, or contributions when they are effectively required to obtain access to the Software.
+
+Changing the name or presentation of a payment does not make an otherwise prohibited arrangement permissible.
+
+## 4. Permitted Donations and Advertising
+
+This license does not prohibit earning money through activities that are separate from selling access to the Software.
+
+The following are explicitly permitted:
+
+- Hosting SkyRat on a website that receives advertising revenue.
+- Listing SkyRat on platforms such as Modrinth or CurseForge.
+- Receiving general donations or tips for maintaining a website or distribution platform.
+- Receiving voluntary financial support for independent development or a modified version of SkyRat.
+- Accepting sponsorships for unrelated projects or general development activities.
+
+Such arrangements must not require payment for access to the Software, provide exclusive or early access as a reward, or otherwise violate Section 3.
+
+A person may financially support the development of an independent fork, for example, provided that the fork remains freely accessible to everyone under this license.
+
+## 5. Attribution and Modifications
+
+When redistributing the Software or Modified Software:
+
+- The original SkyRat copyright notice must be retained.
+- A reference to this license must be included.
+- Significant modifications must be clearly identified.
+- You must not claim that your modifications were created by the original SkyRat authors.
+
+You are not required to obtain permission from the original author to create or distribute a compliant fork.
+
+## 6. License Continuity
+
+Redistributions and Modified Software must remain available under this license.
+
+You may not impose additional restrictions that prevent recipients from exercising the permissions granted by this license.
+
+You may include additional original code under separate licenses, provided that the portions derived from SkyRat remain subject to this license and the additional terms do not conflict with it.
+
+## 7. No Warranty
+
+The Software is provided "AS IS", without warranty of any kind, express or implied.
+
+The authors and copyright holders are not liable for any claim, damages, or other liability arising from the use, distribution, modification, or inability to use the Software.
+
+## 8. Third-Party Components
+
+This license applies only to the original SkyRat work and contributions covered by its copyright.
+
+Third-party software, libraries, assets, game code, and other components remain subject to their respective licenses and terms.
+
+Nothing in this license grants permission to use third-party material beyond the permissions granted by its respective rights holders.
+
+## 9. Termination
+
+Any violation of the restrictions in this license terminates the permissions granted to the violating party.
+
+Permissions may be reinstated if the violation is corrected and the copyright holder agrees to reinstatement.
+
+## 10. Final Terms
+
+This license is intended to allow free use, modification, and redistribution of SkyRat while preventing the Software itself from becoming a paid product or payment-gated service.
+
+By using, modifying, or redistributing the Software, you agree to comply with the terms of this license.

@@ -1,5 +1,6 @@
 package io.github.scratchix.skyrat.client.feature.qol;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.scratchix.skyrat.client.core.event.EventManager;
 import io.github.scratchix.skyrat.client.core.module.Module;
 import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
@@ -7,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class ToggleSprintModule extends Module {
@@ -19,7 +19,7 @@ public class ToggleSprintModule extends Module {
                 "Toggle Sprint",
                 ModuleCategory.QOL,
                 true,
-                GLFW.GLFW_KEY_UNKNOWN
+                InputConstants.UNKNOWN.getValue()
         );
 
         EventManager.onClientTick(this::onClientTick);

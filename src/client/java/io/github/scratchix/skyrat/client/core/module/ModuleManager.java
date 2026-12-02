@@ -3,6 +3,8 @@ package io.github.scratchix.skyrat.client.core.module;
 import io.github.scratchix.skyrat.client.feature.qol.NoFireModule;
 import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
 import io.github.scratchix.skyrat.client.feature.general.StatsModule;
+import io.github.scratchix.skyrat.client.feature.qol.NoChatSpamModule;
+import io.github.scratchix.skyrat.client.feature.dungeons.AutoGGModule;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,8 +27,10 @@ public final class ModuleManager {
         }
 
         registerSafely("No Fire", NoFireModule::new);
+        registerSafely("No Chat Spam", NoChatSpamModule::new);
         registerSafely("Toggle Sprint", ToggleSprintModule::new);
         registerSafely("Stats", StatsModule::new);
+        registerSafely("Auto GG", AutoGGModule::new);
 
         initialized = true;
     }

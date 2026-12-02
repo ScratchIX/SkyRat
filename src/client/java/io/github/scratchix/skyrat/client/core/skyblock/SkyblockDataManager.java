@@ -1,11 +1,14 @@
+
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import io.github.scratchix.skyrat.client.core.event.EventManager;
+import io.github.scratchix.skyrat.client.feature.general.StatsStat;
 import net.minecraft.client.Minecraft;
 
 public final class SkyblockDataManager {
 
     private static boolean initialized = false;
+    private static boolean wasConnected = false;
 
     private SkyblockDataManager() {
     }
@@ -16,10 +19,33 @@ public final class SkyblockDataManager {
         }
 
         SkyblockActionBarData.initialize();
+        SkyblockChatData.initialize();
 
-        EventManager.onClientTick(
-                client -> SkyblockTabData.update()
-        );
+        EventManager.onClientTick(client -> {
+            boolean connected =
+                    client.level != null
+                            && client.player != null
+                            && client.getConnection() != null;
+
+            if (!connected) {
+                SkyblockScoreboardData.clear();
+                SkyblockBossBarData.clear();
+
+                if (wasConnected) {
+                    SkyblockChatData.clear();
+                    SkyblockStats.clearAll();
+                }
+
+                wasConnected = false;
+                return;
+            }
+
+            wasConnected = true;
+
+            SkyblockTabData.update();
+            SkyblockScoreboardData.update();
+            SkyblockBossBarData.update();
+        });
 
         initialized = true;
     }
@@ -33,8 +59,7 @@ public final class SkyblockDataManager {
         }
 
         String address =
-                client.getCurrentServer().ip
-                        .toLowerCase();
+                client.getCurrentServer().ip.toLowerCase();
 
         return address.equals("hypixel.net")
                 || address.endsWith(".hypixel.net");
@@ -69,11 +94,24 @@ public final class SkyblockDataManager {
     }
 
     public static double getDefense() {
-        return SkyblockStats.get(StatsStatBridge.DEFENSE);
+        return SkyblockStats.get(StatsStat.DEFENSE);
     }
 
-    private static final class StatsStatBridge {
-        private static final io.github.scratchix.skyrat.client.feature.general.StatsStat DEFENSE =
-                io.github.scratchix.skyrat.client.feature.general.StatsStat.DEFENSE;
+    public static SkyblockScoreboardParser.Result
+    getScoreboard() {
+        return SkyblockScoreboardData.getParsed();
+    }
+
+    public static boolean hasScoreboard() {
+        return SkyblockScoreboardData.hasData();
+    }
+
+    public static boolean hasBossBars() {
+        return SkyblockBossBarData.hasData();
+    }
+
+    public static SkyblockChatParser.Result
+    getLatestChatMessage() {
+        return SkyblockChatData.getLatest();
     }
 }

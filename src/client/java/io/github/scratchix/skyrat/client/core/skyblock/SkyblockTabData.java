@@ -49,7 +49,7 @@ public final class SkyblockTabData {
                 );
             }
 
-            builder.append('\\n');
+            builder.append('\n');
         }
 
         String text = builder.toString();

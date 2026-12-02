@@ -1,71 +1,81 @@
 # SkyRat
 
-SkyRat is a client-side Minecraft mod for Hypixel Skyblock, focused on quality-of-life features, a modular architecture, and a clean interface.
+SkyRat is a client-side Minecraft mod for Hypixel SkyBlock, focused on quality-of-life features, modular architecture, and a clean interface.
 
-## Current status
-
-SkyRat currently targets **Minecraft 1.26.2** with Fabric.
-
-The current working codebase includes the core module/configuration framework, keybinds, commands, notifications, widgets, waypoints, the Stats HUD, Toggle Sprint, and No Fire.
-
-The Stats system now reads live Skyblock data from both the action bar and the player tab list. General resources such as health, mana, overflow mana, defense, and vitality are collected from the action bar, while broader statistics are collected from tab entries when Hypixel exposes them in the current context.
-
-This project is an active passion project. Features, compatibility, and APIs may change as development continues.
-
-## Requirements
-
-- Minecraft 1.26.2
-- Fabric Loader 0.19.5 or newer
-- Java 25
+The project is developed as a personal passion project. Its goal is to provide useful tools and improvements while maintaining a lightweight and modular structure.
 
 ## Features
 
+SkyRat currently includes:
+
 - Modular feature system with categories
 - Persistent module configuration
-- Keybind management and presets
-- SkyRat GUI and module controls
+- Keybind management
+- Custom SkyRat GUI
 - Widget editor with saved positions
 - Configurable Stats HUD
-- Live action bar resource parsing
-- Live tab-list statistic parsing
-- Context-aware statistic availability
+- Live SkyBlock data parsing
 - Client commands and command aliases
-- Notifications and initialization failure reporting
+- Notifications and initialization error reporting
 - Waypoint framework
 - Toggle Sprint
 - No Fire
+- No Chat Spam
+- Auto GG
 
-## Building
+Features and compatibility may change as development continues.
+
+## Requirements
+
+- Minecraft 26.3
+- Fabric Loader
+- Fabric API
+- Java 25
+
+## Installation
+
+1. Install Fabric for Minecraft 26.3.
+2. Install the required Fabric API version.
+3. Download the SkyRat `.jar` file.
+4. Place the file in your Minecraft `mods` folder.
+5. Launch Minecraft using your Fabric installation.
+
+## Building from Source
 
 Clone the repository and use the included Gradle wrapper.
 
-On Windows:
+**Windows:**
 
-```text
+```bash
 gradlew.bat build
 ```
 
-On Linux/macOS:
+**Linux/macOS:**
 
-```text
+```bash
 ./gradlew build
 ```
 
-The Gradle wrapper is included so the project can be built without requiring a separately installed Gradle version.
+The resulting mod file will be located in `build/libs/`.
 
-## Known bugs and limitations
+For development environment setup, refer to the [Fabric Documentation](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up).
 
-- Dungeon floor information is not currently parsed from the tab list.
-- Contextual statistics are only available when Hypixel exposes the corresponding stat in the current tab layout.
-- Some Skyblock areas expose only a subset of the player's statistics, so a configured stat may correctly remain hidden until its data is available.
-- The Stats HUD and contextual-stat system are still under active development and may receive further layout and filtering improvements.
+## Contributions and Redistribution
+
+You are welcome to explore the source code, learn from it, modify it, and create your own versions of SkyRat.
+
+You may redistribute the original or modified versions free of charge, provided that you follow the terms of the [SkyRat Free Access License](LICENSE.md).
+
+Websites, mod platforms, and other services may host and advertise SkyRat. General website donations and advertising revenue are permitted, provided that access to the mod itself is never sold or restricted behind payment.
 
 ## License
 
-SkyRat's original source code and original project assets are provided under the terms in [LICENSE](LICENSE).
+SkyRat is distributed under the **SkyRat Free Access License v1.0**.
 
-Third-party software, libraries, game code, and assets remain subject to their respective licenses and terms. SkyRat does not claim ownership of Minecraft, Fabric, or other third-party components.
+You are free to use, modify, and redistribute the project, subject to the license conditions.
+
+See [LICENSE.md](LICENSE.md) for the complete terms.
 
 ## Disclaimer
 
-SkyRat is an unofficial client-side project and is not affiliated with or endorsed by Hypixel, Mojang Studios, Microsoft, or FabricMC. Use the mod at your own discretion and follow the rules of the server or platform on which you use it.
+SkyRat is an unofficial client-side

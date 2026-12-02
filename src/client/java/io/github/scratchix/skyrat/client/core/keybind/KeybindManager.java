@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,7 +20,7 @@ import java.util.Map;
 public final class KeybindManager {
 
     public static final String GUI_KEY_ID = "skyrat.open_gui";
-    public static final int DEFAULT_GUI_KEY = GLFW.GLFW_KEY_RIGHT_SHIFT;
+    public static final int DEFAULT_GUI_KEY = InputConstants.KEY_RSHIFT;
 
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(
@@ -45,7 +44,7 @@ public final class KeybindManager {
         KeyMapping guiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         GUI_KEY_ID,
-                        InputConstants.Type.KEYSYM,
+                        InputConstants.Type.KEYBOARD,
                         DEFAULT_GUI_KEY,
                         CATEGORY
                 )
@@ -90,18 +89,15 @@ public final class KeybindManager {
 
             int keyCode = SKYRAT_KEYBINDS.getOrDefault(
                     id,
-                    GLFW.GLFW_KEY_UNKNOWN
+                    InputConstants.UNKNOWN.getValue()
             );
 
-            if (keyCode == GLFW.GLFW_KEY_UNKNOWN) {
+            if (keyCode == InputConstants.UNKNOWN.getValue()) {
                 PREVIOUS_KEY_STATE.put(id, false);
                 continue;
             }
 
-            boolean pressed = InputConstants.isKeyDown(
-                    client.getWindow(),
-                    keyCode
-            );
+            boolean pressed = InputConstants.isKeyDown(keyCode);
             boolean previousPressed =
                     PREVIOUS_KEY_STATE.getOrDefault(id, false);
 
@@ -141,7 +137,7 @@ public final class KeybindManager {
             }
 
             keyBinding.setKey(
-                    InputConstants.Type.KEYSYM.getOrCreate(keyCode)
+                    InputConstants.Type.KEYBOARD.getOrCreate(keyCode)
             );
 
             ConfigManager.setKeybind(id, keyCode);
@@ -164,7 +160,7 @@ public final class KeybindManager {
             KeyMapping keyBinding = KEYBINDS.get(id);
 
             if (keyBinding == null) {
-                return GLFW.GLFW_KEY_UNKNOWN;
+                return InputConstants.UNKNOWN.getValue();
             }
 
             return KeyMappingHelper.getBoundKeyOf(keyBinding).getValue();
@@ -172,7 +168,7 @@ public final class KeybindManager {
 
         return SKYRAT_KEYBINDS.getOrDefault(
                 id,
-                GLFW.GLFW_KEY_UNKNOWN
+                InputConstants.UNKNOWN.getValue()
         );
     }
 
@@ -214,7 +210,7 @@ public final class KeybindManager {
 
                 if (keyBinding != null) {
                     keyBinding.setKey(
-                            InputConstants.Type.KEYSYM.getOrCreate(keyCode)
+                            InputConstants.Type.KEYBOARD.getOrCreate(keyCode)
                     );
                 }
             } else if (SKYRAT_KEYBINDS.containsKey(id)) {
@@ -250,7 +246,7 @@ public final class KeybindManager {
 
         if (keyBinding != null) {
             keyBinding.setKey(
-                    InputConstants.Type.KEYSYM.getOrCreate(savedKey)
+                    InputConstants.Type.KEYBOARD.getOrCreate(savedKey)
             );
         }
     }

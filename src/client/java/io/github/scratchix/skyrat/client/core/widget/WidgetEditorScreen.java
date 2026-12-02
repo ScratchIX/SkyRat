@@ -1,10 +1,10 @@
 package io.github.scratchix.skyrat.client.core.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public class WidgetEditorScreen extends Screen {
 
@@ -104,7 +104,7 @@ public class WidgetEditorScreen extends Screen {
             MouseButtonEvent event,
             boolean doubleClick
     ) {
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_1) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
 
@@ -136,7 +136,7 @@ public class WidgetEditorScreen extends Screen {
             double deltaY
     ) {
         if (draggingWidget != null
-                && event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
+                && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             WidgetManager.setPosition(
                     draggingWidget,
                     (int) event.x() - dragOffsetX,
@@ -153,7 +153,7 @@ public class WidgetEditorScreen extends Screen {
     public boolean mouseReleased(
             MouseButtonEvent event
     ) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingWidget = null;
         }
 

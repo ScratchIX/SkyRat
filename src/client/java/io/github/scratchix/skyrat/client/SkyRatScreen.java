@@ -1,17 +1,18 @@
 package io.github.scratchix.skyrat.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.scratchix.skyrat.client.core.keybind.KeybindManager;
 import io.github.scratchix.skyrat.client.core.module.Module;
 import io.github.scratchix.skyrat.client.core.module.ModuleCategory;
 import io.github.scratchix.skyrat.client.core.module.ModuleManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 import io.github.scratchix.skyrat.client.feature.general.StatsSettingsScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,6 @@ public class SkyRatScreen extends Screen {
     private final List<Button> settingsButtons = new ArrayList<>();
 
     private Module listeningModule = null;
-    private long lastKeybindCheck = 0L;
 
     private int selectedCategory = 0;
 
@@ -208,13 +208,54 @@ public class SkyRatScreen extends Screen {
 
     private void startKeybindListening(Module module) {
         listeningModule = module;
-        lastKeybindCheck = System.currentTimeMillis();
     }
 
     @Override
-    public void extractRenderState(\n            GuiGraphicsExtractor context,\n            int mouseX,\n            int mouseY,\n            float delta\n    ) {
-        checkForKeybindInput();
+    public boolean keyPressed(KeyEvent event) {
+        if (listeningModule != null) {
+            int keyCode = event.key();
 
+            if (keyCode == InputConstants.KEY_ESCAPE) {
+                listeningModule = null;
+                return true;
+            }
+
+            if (keyCode == InputConstants.KEY_BACKSPACE) {
+                KeybindManager.bind(
+                        KeybindManager.getModuleKeyId(
+                                listeningModule.getName()
+                        ),
+                        InputConstants.UNKNOWN.getValue()
+                );
+
+                listeningModule = null;
+                return true;
+            }
+
+            if (keyCode != InputConstants.UNKNOWN.getValue()) {
+                KeybindManager.bind(
+                        KeybindManager.getModuleKeyId(
+                                listeningModule.getName()
+                        ),
+                        keyCode
+                );
+
+                listeningModule = null;
+            }
+
+            return true;
+        }
+
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public void extractRenderState(
+            GuiGraphicsExtractor context,
+            int mouseX,
+            int mouseY,
+            float delta
+    ) {
         context.fill(
                 0,
                 0,
@@ -670,30 +711,13 @@ public class SkyRatScreen extends Screen {
     }
 
     private String getKeyName(int keyCode) {
-        if (keyCode == GLFW.GLFW_KEY_UNKNOWN) {
+        if (keyCode == InputConstants.UNKNOWN.getValue()) {
             return "NONE";
         }
 
-        String name =
-                GLFW.glfwGetKeyName(
-                        keyCode,
-                        GLFW.glfwGetKeyScancode(keyCode)
-                );
-
-        if (name != null && !name.isBlank()) {
-            return name.toUpperCase();
-        }
-
-        return switch (keyCode) {
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-CTRL";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-CTRL";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
-            default -> "KEY";
-        };
+        return InputConstants.getKey(
+                new KeyEvent(keyCode, 0, 0)
+        ).getDisplayName().getString().toUpperCase();
     }
 
     private void drawKeybindListeningOverlay(
@@ -746,77 +770,6 @@ public class SkyRatScreen extends Screen {
                 TEXT_MUTED,
                 false
         );
-    }
-
-    private void checkForKeybindInput() {
-        if (listeningModule == null) {
-            return;
-        }
-
-        if (System.currentTimeMillis() - lastKeybindCheck < 150) {
-            return;
-        }
-
-        Minecraft client =
-                Minecraft.getInstance();
-
-        if (client.getWindow() == null) {
-            return;
-        }
-
-        long window =
-                client.getWindow().getHandle();
-
-        if (GLFW.glfwGetKey(
-                window,
-                GLFW.GLFW_KEY_ESCAPE
-        ) == GLFW.GLFW_PRESS) {
-            listeningModule = null;
-            return;
-        }
-
-        if (GLFW.glfwGetKey(
-                window,
-                GLFW.GLFW_KEY_BACKSPACE
-        ) == GLFW.GLFW_PRESS) {
-            KeybindManager.bind(
-                    KeybindManager.getModuleKeyId(
-                            listeningModule.getName()
-                    ),
-                    GLFW.GLFW_KEY_UNKNOWN
-            );
-
-            listeningModule = null;
-            return;
-        }
-
-        for (
-                int key = GLFW.GLFW_KEY_SPACE;
-                key <= GLFW.GLFW_KEY_LAST;
-                key++
-        ) {
-            if (
-                    key == GLFW.GLFW_KEY_ESCAPE
-                            || key == GLFW.GLFW_KEY_BACKSPACE
-            ) {
-                continue;
-            }
-
-            if (GLFW.glfwGetKey(
-                    window,
-                    key
-            ) == GLFW.GLFW_PRESS) {
-                KeybindManager.bind(
-                        KeybindManager.getModuleKeyId(
-                                listeningModule.getName()
-                        ),
-                        key
-                );
-
-                listeningModule = null;
-                return;
-            }
-        }
     }
 
     private void drawPanel(
