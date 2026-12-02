@@ -1,10 +1,12 @@
+
 # SkyRat Development Roadmap
 
 **Last updated:** 2026-12-02
 **Project:** SkyRat — Client-side Hypixel SkyBlock QoL mod
-**Current target:** Minecraft 1.26.3 / Fabric / Java 25
+**Current target:** Minecraft 26.3 / Fabric / Java 25
+**Current release:** 0.1.0 Alpha
 
-This document tracks the development, current state, and future direction of SkyRat. It is a private development roadmap, not a promise that every planned feature will be implemented.
+This document tracks the development, current state, and future direction of SkyRat. It is a public development roadmap, not a promise that every planned feature will be implemented.
 
 ## Status Key
 
@@ -19,10 +21,10 @@ This document tracks the development, current state, and future direction of Sky
 
 | Area | Status | Notes |
 |---|---|---|
-| Minecraft 1.26.3 migration | DONE | Successfully migrated from 1.26.2 and tested in-game. |
+| Minecraft 26.3 migration | DONE | Successfully migrated from 26.2 and tested in-game. |
 | Fabric integration | DONE | Client-side Fabric environment. |
 | Core module framework | DONE | Module registration, categories, lifecycle and configuration. |
-| Keybind management | DONE | Updated for the 1.26.3 input system. |
+| Keybind management | DONE | Updated for the 26.3 input system. |
 | SkyBlock data collection | DONE / IN PROGRESS | Multiple data sources implemented; Stats widgets still being developed. |
 | Stats HUD and widgets | IN PROGRESS | Data collection and display systems are functional, but further development is needed. |
 | Chat processing | DONE | Chat parsing, message history and listener infrastructure. |
@@ -45,7 +47,7 @@ This document tracks the development, current state, and future direction of Sky
 ### Keybind System
 - [x] Centralized keybind management.
 - [x] Keybind registration and handling.
-- [x] Minecraft 1.26.3 input API migration.
+- [x] Minecraft 26.3 input API migration.
 - [ ] Further input configuration options.
 
 ### Configuration
@@ -178,8 +180,8 @@ Still in development:
 
 ### Dungeons
 - [x] Auto GG.
-    - Detects the Catacombs completion sequence.
-    - Automatically sends GG after a completed dungeon run.
+  - Detects the Catacombs completion sequence.
+  - Automatically sends GG after a completed dungeon run.
 
 ### Other Systems
 - [x] Waypoint framework.
@@ -190,7 +192,7 @@ Still in development:
 
 ## 6. Minecraft and Fabric Compatibility
 
-### Minecraft 1.26.3
+### Minecraft 26.3
 - [x] Update project dependencies.
 - [x] Update Fabric Loom and Gradle configuration.
 - [x] Update Minecraft-related APIs.
@@ -253,7 +255,7 @@ This section is an open backlog. Items are ideas for future development, not con
 - Fishing-related HUD widgets.
 - Additional fishing convenience features.
 
-### Fishing, Farming, Mining and Other Activities
+### Other Activities
 - More activity-specific information.
 - Better tracking of progress and statistics.
 - Customizable activity HUDs.
