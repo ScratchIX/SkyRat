@@ -64,7 +64,7 @@ For development environment setup, refer to the [Fabric Documentation](https://d
 
 You are welcome to explore the source code, learn from it, modify it, and create your own versions of SkyRat.
 
-You may redistribute the original or modified versions free of charge, provided that you follow the terms of the [SkyRat Free Access License](LICENSE.md).
+You may redistribute the original or modified versions free of charge, provided that you follow the terms of the [LICENSE](LICENSE).
 
 Websites, mod platforms, and other services may host and advertise SkyRat. General website donations and advertising revenue are permitted, provided that access to the mod itself is never sold or restricted behind payment.
 
@@ -74,7 +74,7 @@ SkyRat is distributed under the **SkyRat Free Access License v1.0**.
 
 You are free to use, modify, and redistribute the project, subject to the license conditions.
 
-See [LICENSE.md](LICENSE.md) for the complete terms.
+See [SkyRat Free Access License](LICENSE) for the complete terms.
 
 ## Disclaimer
 

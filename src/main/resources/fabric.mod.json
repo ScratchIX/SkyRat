@@ -3,10 +3,10 @@
   "id": "skyrat",
   "version": "${version}",
   "name": "SkyRat",
-  "description": "SkyRat is a diverse skyblock passion mod",
+  "description": "A client-side Minecraft mod for Hypixel SkyBlock, focused on quality-of-life features and customization.",
   "authors": ["ScratchIX"],
   "contact": {},
-  "license": "All-Rights-Reserved",
+  "license": "LicenseRef-SkyRat-Free-Access-License-v1.0",
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
