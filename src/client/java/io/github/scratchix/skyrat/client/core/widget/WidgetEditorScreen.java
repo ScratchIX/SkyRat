@@ -11,9 +11,10 @@ public class WidgetEditorScreen extends Screen {
     private static final int BACKGROUND = 0xCC0D0D0F;
     private static final int PANEL = 0xFF16161B;
     private static final int BORDER = 0xFF292932;
-    private static final int PURPLE = 0xFF9B5CFF;
     private static final int TEXT = 0xFFF2F2F5;
     private static final int TEXT_MUTED = 0xFF8E8E98;
+
+    private static boolean open = false;
 
     private Widget draggingWidget;
     private int dragOffsetX;
@@ -21,6 +22,23 @@ public class WidgetEditorScreen extends Screen {
 
     public WidgetEditorScreen() {
         super(Component.literal("SkyRat Widget Editor"));
+    }
+
+    public static boolean isOpen() {
+        return open;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        open = true;
+    }
+
+    @Override
+    public void removed() {
+        open = false;
+        draggingWidget = null;
+        super.removed();
     }
 
     @Override
@@ -56,37 +74,26 @@ public class WidgetEditorScreen extends Screen {
         );
 
         for (Widget widget : WidgetManager.getWidgets()) {
-            if (!widget.isVisible()) {
-                continue;
-            }
-
             int x = WidgetManager.getX(widget);
             int y = WidgetManager.getY(widget);
 
-            extractor.fill(
-                    x,
-                    y,
-                    x + widget.getWidth(),
-                    y + widget.getHeight(),
-                    PANEL
-            );
+            try {
+                widget.renderPreview(extractor, x, y);
+            } catch (Throwable throwable) {
+                extractor.text(
+                        font,
+                        Component.literal("Preview failed: " + widget.getId()),
+                        x + 6,
+                        y + 6,
+                        0xFFFF7777,
+                        false
+                );
 
-            extractor.fill(
-                    x,
-                    y,
-                    x + widget.getWidth(),
-                    y + 2,
-                    PURPLE
-            );
-
-            extractor.text(
-                    font,
-                    Component.literal(widget.getId()),
-                    x + 6,
-                    y + 6,
-                    TEXT,
-                    false
-            );
+                System.err.println(
+                        "[SkyRat] Widget preview '" + widget.getId() +
+                                "' failed: " + throwable.getMessage()
+                );
+            }
         }
 
         extractor.text(
@@ -150,9 +157,7 @@ public class WidgetEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(
-            MouseButtonEvent event
-    ) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingWidget = null;
         }

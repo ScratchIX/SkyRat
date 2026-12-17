@@ -23,4 +23,12 @@ public interface Widget {
             int x,
             int y
     );
+
+    default void renderPreview(
+            GuiGraphicsExtractor extractor,
+            int x,
+            int y
+    ) {
+        render(extractor, x, y);
+    }
 }

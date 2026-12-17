@@ -80,6 +80,10 @@ public final class WidgetManager {
     public static void renderAll(
             GuiGraphicsExtractor extractor
     ) {
+        if (WidgetEditorScreen.isOpen()) {
+            return;
+        }
+
         for (Widget widget : WIDGETS) {
             if (!widget.isVisible()) {
                 continue;

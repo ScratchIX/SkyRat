@@ -1,3 +1,4 @@
+
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import io.github.scratchix.skyrat.client.core.event.EventManager;
@@ -41,7 +42,11 @@ public final class SkyblockDataManager {
             }
 
             if (!isOnHypixel()) {
+                SkyblockScoreboardData.clear();
+                SkyblockBossBarData.clear();
                 SkyblockDungeonData.clear();
+                wasConnected = true;
+                return;
             }
 
             wasConnected = true;
@@ -49,6 +54,10 @@ public final class SkyblockDataManager {
             SkyblockTabData.update();
             SkyblockScoreboardData.update();
             SkyblockBossBarData.update();
+
+            // Update the floor after refreshing the scoreboard.
+            // This also clears stale floor data when leaving a dungeon.
+            SkyblockDungeonData.updateFromScoreboard();
         });
 
         initialized = true;

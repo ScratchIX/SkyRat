@@ -6,6 +6,9 @@ import java.util.regex.Pattern;
 
 public final class DungeonTimer {
 
+    private static final long COUNTDOWN_OFFSET_NANOS =
+            1_000_000_000L;
+
     private static final Pattern DUNGEON_COMPLETED = Pattern.compile(
             "^\\s*☠ Defeated (.+) in 0?([\\dhms ]+?)\\s*(\\(NEW RECORD!\\))?$"
     );
@@ -28,6 +31,9 @@ public final class DungeonTimer {
     }
 
     public boolean startRun(DungeonFloor floor, long nowNanos) {
+        // A new countdown always discards the previous run.
+        cancelRun();
+
         if (floor == null) {
             return false;
         }
@@ -39,7 +45,13 @@ public final class DungeonTimer {
             return false;
         }
 
-        activeRun = new DungeonRun(floor, nowNanos);
+        // The run's clock begins one second in the future.
+        // This displays -1.00 immediately, then reaches 0.00.
+        activeRun = new DungeonRun(
+                floor,
+                nowNanos + COUNTDOWN_OFFSET_NANOS
+        );
+
         activeStages = stages;
         currentStageIndex = -1;
 
@@ -56,6 +68,8 @@ public final class DungeonTimer {
             return false;
         }
 
+        // Completion always ends the active run.
+        // PB eligibility is checked separately.
         if (DUNGEON_COMPLETED.matcher(message).matches()) {
             return completeRun(nowNanos);
         }
@@ -77,21 +91,16 @@ public final class DungeonTimer {
             DungeonStage stage,
             long nowNanos
     ) {
-        int nextStageIndex = currentStageIndex + 1;
+        int stageIndex = activeStages.indexOf(stage);
 
-        if (nextStageIndex >= activeStages.size()) {
-            return false;
-        }
-
-        DungeonStage expectedStage =
-                activeStages.get(nextStageIndex);
-
-        if (stage != expectedStage) {
+        // Ignore unknown, duplicate, or out-of-order stages.
+        // Missing an earlier chat trigger must not block later splits.
+        if (stageIndex < 0 || stageIndex <= currentStageIndex) {
             return false;
         }
 
         activeRun.startStage(stage, nowNanos);
-        currentStageIndex = nextStageIndex;
+        currentStageIndex = stageIndex;
 
         return true;
     }
@@ -105,23 +114,25 @@ public final class DungeonTimer {
             return false;
         }
 
-        // Only save runs that reached the final "Cleared" split.
-        if (currentStageIndex != activeStages.size() - 1
-                || activeStages.get(currentStageIndex)
-                != DungeonStage.CLEARED) {
-            return false;
-        }
+        boolean reachedClearedStage =
+                !activeStages.isEmpty()
+                        && currentStageIndex == activeStages.size() - 1
+                        && activeStages.get(currentStageIndex)
+                        == DungeonStage.CLEARED;
 
         activeRun.complete(nowNanos);
 
-        boolean improved =
-                recordsManager.recordCompletedRun(activeRun);
+        // A PB requires both the final Cleared split and this
+        // authoritative dungeon completion message.
+        if (reachedClearedStage) {
+            recordsManager.recordCompletedRun(activeRun);
+        }
 
-        activeRun = null;
-        activeStages = List.of();
-        currentStageIndex = -1;
+        // Always discard the run after completion, even if it
+        // did not qualify for a PB.
+        cancelRun();
 
-        return improved;
+        return true;
     }
 
     public void cancelRun() {

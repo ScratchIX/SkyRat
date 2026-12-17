@@ -97,6 +97,8 @@ public final class DungeonStageDetector {
             "^\\[BOSS\\] Necron: You went further than any human before, congratulations\\.$"
     );
 
+    // Odin uses this event as the final dungeon split.
+    // SkyRat labels the stage "Cleared"; it is not a separate Wither King stage.
     private static final Pattern F7_CLEARED = Pattern.compile(
             "^\\[BOSS\\] Wither King: You\\.\\.\\. again\\?$"
     );

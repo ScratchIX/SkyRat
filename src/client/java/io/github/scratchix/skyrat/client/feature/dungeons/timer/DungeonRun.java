@@ -1,4 +1,3 @@
-
 package io.github.scratchix.skyrat.client.feature.dungeons.timer;
 
 import java.util.Collections;
@@ -82,7 +81,9 @@ public class DungeonRun {
 
     public long getElapsedNanos(long nowNanos) {
         long endTime = complete ? completedAtNanos : nowNanos;
-        return Math.max(0L, endTime - startedAtNanos);
+
+        // Keep negative values during the initial countdown.
+        return endTime - startedAtNanos;
     }
 
     public long getCurrentStageElapsedNanos() {
@@ -94,14 +95,20 @@ public class DungeonRun {
             return 0L;
         }
 
-        return Math.max(0L, nowNanos - currentStageStartedAtNanos);
+        return Math.max(
+                0L,
+                nowNanos - currentStageStartedAtNanos
+        );
     }
 
     public long getStageTimeNanos(DungeonStage stage) {
         return getStageTimeNanos(stage, System.nanoTime());
     }
 
-    public long getStageTimeNanos(DungeonStage stage, long nowNanos) {
+    public long getStageTimeNanos(
+            DungeonStage stage,
+            long nowNanos
+    ) {
         Objects.requireNonNull(stage, "stage");
 
         if (stage == currentStage && !complete) {

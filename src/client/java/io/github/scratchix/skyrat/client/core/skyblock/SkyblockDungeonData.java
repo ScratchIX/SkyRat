@@ -14,7 +14,7 @@ public final class SkyblockDungeonData {
             Pattern.compile("(?i)§[0-9a-fk-or]");
 
     private static final Pattern FLOOR_PATTERN =
-            Pattern.compile("The Catacombs \\(([FM][1-7])\\)$");
+            Pattern.compile("The Catacombs \\(([FM][1-7])\\)");
 
     private static DungeonFloor currentFloor = null;
 
@@ -24,7 +24,7 @@ public final class SkyblockDungeonData {
     public static void handleTeamPacket(
             ClientboundSetPlayerTeamPacket packet
     ) {
-        if (packet == null || currentFloor != null) {
+        if (packet == null) {
             return;
         }
 
@@ -42,24 +42,53 @@ public final class SkyblockDungeonData {
                 teamParameters.playerPrefix().getString()
                         + teamParameters.playerSuffix().getString();
 
-        String text = FORMATTING.matcher(rawText)
+        String text = normalize(rawText);
+
+        updateFloorFromText(text);
+    }
+
+    public static void updateFromScoreboard() {
+        DungeonFloor detectedFloor = null;
+
+        for (String line : SkyblockScoreboardData.getLines()) {
+            Matcher matcher = FLOOR_PATTERN.matcher(normalize(line));
+
+            if (matcher.find()) {
+                detectedFloor = parseFloor(matcher.group(1));
+                break;
+            }
+        }
+
+        // The scoreboard is authoritative for the current area.
+        // No Catacombs floor means the player is no longer in a run area.
+        currentFloor = detectedFloor;
+    }
+
+    private static void updateFloorFromText(String text) {
+        Matcher matcher = FLOOR_PATTERN.matcher(text);
+
+        if (matcher.find()) {
+            currentFloor = parseFloor(matcher.group(1));
+        }
+    }
+
+    private static DungeonFloor parseFloor(String value) {
+        try {
+            return DungeonFloor.valueOf(value);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    private static String normalize(String text) {
+        if (text == null) {
+            return "";
+        }
+
+        return FORMATTING.matcher(text)
                 .replaceAll("")
                 .replace('\u00A0', ' ')
                 .trim();
-
-        Matcher matcher = FLOOR_PATTERN.matcher(text);
-
-        if (!matcher.find()) {
-            return;
-        }
-
-        try {
-            currentFloor = DungeonFloor.valueOf(
-                    matcher.group(1)
-            );
-        } catch (IllegalArgumentException ignored) {
-            currentFloor = null;
-        }
     }
 
     public static DungeonFloor getCurrentFloor() {

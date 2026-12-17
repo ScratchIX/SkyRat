@@ -1,6 +1,10 @@
 package io.github.scratchix.skyrat.client.feature.dungeons.timer;
 
+import io.github.scratchix.skyrat.client.core.skyblock.SkyblockDataManager;
+import io.github.scratchix.skyrat.client.core.skyblock.SkyblockDungeonData;
+import io.github.scratchix.skyrat.client.core.skyblock.SkyblockScoreboardData;
 import io.github.scratchix.skyrat.client.core.widget.Widget;
+import io.github.scratchix.skyrat.client.core.widget.WidgetEditorScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -9,9 +13,9 @@ import java.util.Locale;
 
 public final class DungeonTimerWidget implements Widget {
 
-    private static final int WIDTH = 230;
+    private static final int WIDTH = 208;
 
-    private static final int BACKGROUND = 0xCC101014;
+    private static final int BACKGROUND = 0x55101014;
     private static final int BORDER = 0xFF292932;
     private static final int ACCENT = 0xFF9B5CFF;
     private static final int TEXT = 0xFFF2F2F5;
@@ -19,8 +23,8 @@ public final class DungeonTimerWidget implements Widget {
     private static final int FASTER = 0xFF65D68A;
     private static final int SLOWER = 0xFFFF7777;
 
-    private static final int HEADER_HEIGHT = 20;
-    private static final int ROW_HEIGHT = 13;
+    private static final int HEADER_HEIGHT = 18;
+    private static final int ROW_HEIGHT = 11;
 
     private final DungeonTimerModule module;
 
@@ -68,18 +72,52 @@ public final class DungeonTimerWidget implements Widget {
 
     @Override
     public int getHeight() {
+        if (WidgetEditorScreen.isOpen()) {
+            return getActiveHeight(DungeonStage.getStagesForFloor(DungeonFloor.F7));
+        }
+
         DungeonTimer timer = module.getTimer();
 
         if (!timer.isRunning()) {
-            return 45;
+            return 39;
         }
 
-        return 72 + timer.getActiveStages().size() * ROW_HEIGHT;
+        return getActiveHeight(timer.getActiveStages());
+    }
+
+    private static int getActiveHeight(List<DungeonStage> stages) {
+        return 65 + stages.size() * ROW_HEIGHT;
     }
 
     @Override
     public boolean isVisible() {
-        return module.isEnabled();
+        if (!module.isEnabled()) {
+            return false;
+        }
+
+        if (WidgetEditorScreen.isOpen()) {
+            return true;
+        }
+
+        if (!SkyblockDataManager.isOnHypixel()) {
+            return false;
+        }
+
+        DungeonTimer timer = module.getTimer();
+
+        // During a run, require a currently detected Catacombs floor.
+        if (timer.isRunning()) {
+            return SkyblockDungeonData.hasCurrentFloor();
+        }
+
+        // Outside a run, show only the waiting state in Dungeon Hub.
+        for (String line : SkyblockScoreboardData.getLines()) {
+            if (line.contains("Dungeon Hub")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -88,13 +126,43 @@ public final class DungeonTimerWidget implements Widget {
             int x,
             int y
     ) {
+        renderInternal(extractor, x, y, false);
+    }
+
+    @Override
+    public void renderPreview(
+            GuiGraphicsExtractor extractor,
+            int x,
+            int y
+    ) {
+        renderInternal(extractor, x, y, true);
+    }
+
+    private void renderInternal(
+            GuiGraphicsExtractor extractor,
+            int x,
+            int y,
+            boolean preview
+    ) {
         Minecraft client = Minecraft.getInstance();
 
         DungeonTimer timer = module.getTimer();
-        DungeonRun run = timer.getActiveRun();
-        DungeonFloor floor = timer.getActiveFloor();
 
-        int height = getHeight();
+        DungeonRun run = preview ? null : timer.getActiveRun();
+
+        DungeonFloor floor = preview
+                ? DungeonFloor.F7
+                : timer.getActiveFloor();
+
+        List<DungeonStage> stages = preview
+                ? DungeonStage.getStagesForFloor(DungeonFloor.F7)
+                : timer.getActiveStages();
+
+        boolean active = preview || run != null && floor != null;
+
+        int height = active
+                ? getActiveHeight(stages)
+                : 39;
 
         drawBackground(extractor, x, y, height);
 
@@ -102,18 +170,18 @@ public final class DungeonTimerWidget implements Widget {
                 extractor,
                 client,
                 "Dungeon Timer",
-                x + 8,
-                y + 6,
+                x + 7,
+                y + 5,
                 ACCENT
         );
 
-        if (run == null || floor == null) {
+        if (!active) {
             drawText(
                     extractor,
                     client,
                     "Waiting for dungeon...",
-                    x + 8,
-                    y + 25,
+                    x + 7,
+                    y + 22,
                     SECONDARY
             );
 
@@ -123,10 +191,9 @@ public final class DungeonTimerWidget implements Widget {
         DungeonRecords records =
                 module.getRecordsManager().getRecords(floor);
 
-        List<DungeonStage> stages =
-                timer.getActiveStages();
-
-        long totalTime = timer.getElapsedNanos();
+        long totalTime = preview
+                ? 154_560_000_000L
+                : timer.getElapsedNanos();
 
         int contentY = y + HEADER_HEIGHT;
 
@@ -134,7 +201,7 @@ public final class DungeonTimerWidget implements Widget {
                 extractor,
                 client,
                 floor.getDisplayName(),
-                x + 8,
+                x + 7,
                 contentY,
                 TEXT
         );
@@ -143,18 +210,18 @@ public final class DungeonTimerWidget implements Widget {
                 extractor,
                 client,
                 formatTime(totalTime),
-                x + WIDTH - 8,
+                x + WIDTH - 7,
                 contentY,
                 TEXT
         );
 
-        contentY += 13;
+        contentY += ROW_HEIGHT;
 
         drawText(
                 extractor,
                 client,
                 "Total PB",
-                x + 8,
+                x + 7,
                 contentY,
                 SECONDARY
         );
@@ -165,7 +232,27 @@ public final class DungeonTimerWidget implements Widget {
                 formatPersonalBest(
                         records.getTotalPersonalBestNanos()
                 ),
-                x + WIDTH - 8,
+                x + WIDTH - 7,
+                contentY,
+                SECONDARY
+        );
+
+        contentY += ROW_HEIGHT;
+
+        drawText(
+                extractor,
+                client,
+                "Best Possible",
+                x + 7,
+                contentY,
+                SECONDARY
+        );
+
+        drawRightText(
+                extractor,
+                client,
+                formatBestPossible(records, stages),
+                x + WIDTH - 7,
                 contentY,
                 SECONDARY
         );
@@ -175,28 +262,8 @@ public final class DungeonTimerWidget implements Widget {
         drawText(
                 extractor,
                 client,
-                "Best Possible",
-                x + 8,
-                contentY,
-                SECONDARY
-        );
-
-        drawRightText(
-                extractor,
-                client,
-                formatBestPossible(records, stages),
-                x + WIDTH - 8,
-                contentY,
-                SECONDARY
-        );
-
-        contentY += 17;
-
-        drawText(
-                extractor,
-                client,
                 "Stage",
-                x + 8,
+                x + 7,
                 contentY,
                 SECONDARY
         );
@@ -205,7 +272,7 @@ public final class DungeonTimerWidget implements Widget {
                 extractor,
                 client,
                 "Time",
-                x + WIDTH - 82,
+                x + WIDTH - 56,
                 contentY,
                 SECONDARY
         );
@@ -214,24 +281,31 @@ public final class DungeonTimerWidget implements Widget {
                 extractor,
                 client,
                 "Delta",
-                x + WIDTH - 8,
+                x + WIDTH - 7,
                 contentY,
                 SECONDARY
         );
 
-        contentY += 12;
+        contentY += 9;
 
         extractor.fill(
-                x + 8,
-                contentY - 3,
-                x + WIDTH - 8,
+                x + 7,
                 contentY - 2,
+                x + WIDTH - 7,
+                contentY - 1,
                 BORDER
         );
 
+        int stageIndex = 0;
+
         for (DungeonStage stage : stages) {
-            long stageTime =
-                    run.getStageTimeNanos(stage);
+            long stageTime;
+
+            if (preview) {
+                stageTime = (stageIndex + 1L) * 1_230_000_000L;
+            } else {
+                stageTime = run.getStageTimeNanos(stage);
+            }
 
             long stagePersonalBest =
                     records.getStagePersonalBestNanos(stage);
@@ -250,16 +324,17 @@ public final class DungeonTimerWidget implements Widget {
                     stagePersonalBest
             );
 
-            int stageColor =
-                    stage == timer.getCurrentStage()
-                            ? ACCENT
-                            : TEXT;
+            boolean currentStage = preview
+                    ? stageIndex == 3
+                    : stage == timer.getCurrentStage();
+
+            int stageColor = currentStage ? ACCENT : TEXT;
 
             drawText(
                     extractor,
                     client,
                     stage.getDisplayName(),
-                    x + 8,
+                    x + 7,
                     contentY,
                     stageColor
             );
@@ -268,7 +343,7 @@ public final class DungeonTimerWidget implements Widget {
                     extractor,
                     client,
                     timeText,
-                    x + WIDTH - 82,
+                    x + WIDTH - 56,
                     contentY,
                     TEXT
             );
@@ -277,12 +352,13 @@ public final class DungeonTimerWidget implements Widget {
                     extractor,
                     client,
                     deltaText,
-                    x + WIDTH - 8,
+                    x + WIDTH - 7,
                     contentY,
                     deltaColor
             );
 
             contentY += ROW_HEIGHT;
+            stageIndex++;
         }
     }
 
@@ -416,7 +492,8 @@ public final class DungeonTimerWidget implements Widget {
     }
 
     private static String formatTime(long nanos) {
-        long centiseconds = nanos / 10_000_000L;
+        boolean negative = nanos < 0L;
+        long centiseconds = Math.abs(nanos / 10_000_000L);
 
         long minutes = centiseconds / 6_000L;
         long seconds = (centiseconds / 100L) % 60L;
@@ -424,7 +501,8 @@ public final class DungeonTimerWidget implements Widget {
 
         return String.format(
                 Locale.ROOT,
-                "%d:%02d.%02d",
+                "%s%d:%02d.%02d",
+                negative ? "-" : "",
                 minutes,
                 seconds,
                 fraction
