@@ -1,4 +1,3 @@
-
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import java.util.regex.Pattern;

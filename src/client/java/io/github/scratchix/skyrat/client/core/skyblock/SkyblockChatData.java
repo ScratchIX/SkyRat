@@ -1,4 +1,3 @@
-
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;

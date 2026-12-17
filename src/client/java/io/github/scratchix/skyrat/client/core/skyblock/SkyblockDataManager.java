@@ -1,4 +1,3 @@
-
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import io.github.scratchix.skyrat.client.core.event.EventManager;
@@ -30,6 +29,7 @@ public final class SkyblockDataManager {
             if (!connected) {
                 SkyblockScoreboardData.clear();
                 SkyblockBossBarData.clear();
+                SkyblockDungeonData.clear();
 
                 if (wasConnected) {
                     SkyblockChatData.clear();
@@ -38,6 +38,10 @@ public final class SkyblockDataManager {
 
                 wasConnected = false;
                 return;
+            }
+
+            if (!isOnHypixel()) {
+                SkyblockDungeonData.clear();
             }
 
             wasConnected = true;
@@ -97,8 +101,7 @@ public final class SkyblockDataManager {
         return SkyblockStats.get(StatsStat.DEFENSE);
     }
 
-    public static SkyblockScoreboardParser.Result
-    getScoreboard() {
+    public static SkyblockScoreboardParser.Result getScoreboard() {
         return SkyblockScoreboardData.getParsed();
     }
 
@@ -110,8 +113,7 @@ public final class SkyblockDataManager {
         return SkyblockBossBarData.hasData();
     }
 
-    public static SkyblockChatParser.Result
-    getLatestChatMessage() {
+    public static SkyblockChatParser.Result getLatestChatMessage() {
         return SkyblockChatData.getLatest();
     }
 }

@@ -5,6 +5,7 @@ import io.github.scratchix.skyrat.client.feature.qol.ToggleSprintModule;
 import io.github.scratchix.skyrat.client.feature.general.StatsModule;
 import io.github.scratchix.skyrat.client.feature.qol.NoChatSpamModule;
 import io.github.scratchix.skyrat.client.feature.dungeons.AutoGGModule;
+import io.github.scratchix.skyrat.client.feature.dungeons.timer.DungeonTimerModule;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,6 +32,7 @@ public final class ModuleManager {
         registerSafely("Toggle Sprint", ToggleSprintModule::new);
         registerSafely("Stats", StatsModule::new);
         registerSafely("Auto GG", AutoGGModule::new);
+        registerSafely("Dungeon Timer", DungeonTimerModule::new);
 
         initialized = true;
     }
@@ -46,7 +48,7 @@ public final class ModuleManager {
             INITIALIZATION_FAILURES.add(expectedName);
             System.err.println(
                     "[SkyRat] Failed to initialize module '" +
-                    expectedName + "': " + throwable.getMessage()
+                            expectedName + "': " + throwable.getMessage()
             );
             throwable.printStackTrace();
         }
@@ -60,7 +62,7 @@ public final class ModuleManager {
         if (getModule(module.getName()) != null) {
             throw new IllegalArgumentException(
                     "A module named '" + module.getName() +
-                    "' is already registered."
+                            "' is already registered."
             );
         }
 
