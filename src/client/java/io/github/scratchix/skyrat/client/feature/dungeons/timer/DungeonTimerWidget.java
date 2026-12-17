@@ -2,7 +2,6 @@ package io.github.scratchix.skyrat.client.feature.dungeons.timer;
 
 import io.github.scratchix.skyrat.client.core.skyblock.SkyblockDataManager;
 import io.github.scratchix.skyrat.client.core.skyblock.SkyblockDungeonData;
-import io.github.scratchix.skyrat.client.core.skyblock.SkyblockScoreboardData;
 import io.github.scratchix.skyrat.client.core.widget.Widget;
 import io.github.scratchix.skyrat.client.core.widget.WidgetEditorScreen;
 import net.minecraft.client.Minecraft;
@@ -73,13 +72,15 @@ public final class DungeonTimerWidget implements Widget {
     @Override
     public int getHeight() {
         if (WidgetEditorScreen.isOpen()) {
-            return getActiveHeight(DungeonStage.getStagesForFloor(DungeonFloor.F7));
+            return getActiveHeight(
+                    DungeonStage.getStagesForFloor(DungeonFloor.F7)
+            );
         }
 
         DungeonTimer timer = module.getTimer();
 
         if (!timer.isRunning()) {
-            return 39;
+            return 0;
         }
 
         return getActiveHeight(timer.getActiveStages());
@@ -90,34 +91,27 @@ public final class DungeonTimerWidget implements Widget {
     }
 
     @Override
+    public boolean isEnabled() {
+        return module.isEnabled();
+    }
+
+    @Override
     public boolean isVisible() {
-        if (!module.isEnabled()) {
-            return false;
-        }
-
-        if (WidgetEditorScreen.isOpen()) {
-            return true;
-        }
-
-        if (!SkyblockDataManager.isOnHypixel()) {
+        if (!isEnabled() || !SkyblockDataManager.isOnHypixel()) {
             return false;
         }
 
         DungeonTimer timer = module.getTimer();
 
-        // During a run, require a currently detected Catacombs floor.
-        if (timer.isRunning()) {
-            return SkyblockDungeonData.hasCurrentFloor();
+        if (!timer.isRunning()) {
+            return false;
         }
 
-        // Outside a run, show only the waiting state in Dungeon Hub.
-        for (String line : SkyblockScoreboardData.getLines()) {
-            if (line.contains("Dungeon Hub")) {
-                return true;
-            }
-        }
+        DungeonFloor detectedFloor =
+                SkyblockDungeonData.getCurrentFloor();
 
-        return false;
+        return detectedFloor != null
+                && detectedFloor == timer.getActiveFloor();
     }
 
     @Override
@@ -158,11 +152,11 @@ public final class DungeonTimerWidget implements Widget {
                 ? DungeonStage.getStagesForFloor(DungeonFloor.F7)
                 : timer.getActiveStages();
 
-        boolean active = preview || run != null && floor != null;
+        if (!preview && (run == null || floor == null)) {
+            return;
+        }
 
-        int height = active
-                ? getActiveHeight(stages)
-                : 39;
+        int height = getActiveHeight(stages);
 
         drawBackground(extractor, x, y, height);
 
@@ -174,19 +168,6 @@ public final class DungeonTimerWidget implements Widget {
                 y + 5,
                 ACCENT
         );
-
-        if (!active) {
-            drawText(
-                    extractor,
-                    client,
-                    "Waiting for dungeon...",
-                    x + 7,
-                    y + 22,
-                    SECONDARY
-            );
-
-            return;
-        }
 
         DungeonRecords records =
                 module.getRecordsManager().getRecords(floor);

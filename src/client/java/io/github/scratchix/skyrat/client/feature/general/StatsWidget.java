@@ -50,13 +50,17 @@ public final class StatsWidget implements Widget {
     }
 
     @Override
-    public boolean isVisible() {
-        StatsModule module =
-                StatsModule.getInstance();
+    public boolean isEnabled() {
+        StatsModule module = StatsModule.getInstance();
 
         return module != null
                 && module.isEnabled()
                 && StatsManager.isEnabled(stat);
+    }
+
+    @Override
+    public boolean isVisible() {
+        return isEnabled();
     }
 
     @Override
@@ -65,8 +69,7 @@ public final class StatsWidget implements Widget {
             int x,
             int y
     ) {
-        Minecraft client =
-                Minecraft.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         int background = 0xCC101014;
         int border = 0xFF292932;
@@ -116,11 +119,9 @@ public final class StatsWidget implements Widget {
                 false
         );
 
-        String value =
-                StatsManager.getValue(stat);
+        String value = StatsManager.getValue(stat);
 
-        int valueWidth =
-                client.font.width(value);
+        int valueWidth = client.font.width(value);
 
         extractor.text(
                 client.font,

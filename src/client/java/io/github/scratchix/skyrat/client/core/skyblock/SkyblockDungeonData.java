@@ -1,4 +1,3 @@
-
 package io.github.scratchix.skyrat.client.core.skyblock;
 
 import io.github.scratchix.skyrat.client.feature.dungeons.timer.DungeonFloor;
@@ -42,33 +41,36 @@ public final class SkyblockDungeonData {
                 teamParameters.playerPrefix().getString()
                         + teamParameters.playerSuffix().getString();
 
-        String text = normalize(rawText);
-
-        updateFloorFromText(text);
+        updateFloorFromText(normalize(rawText));
     }
 
     public static void updateFromScoreboard() {
-        DungeonFloor detectedFloor = null;
-
         for (String line : SkyblockScoreboardData.getLines()) {
             Matcher matcher = FLOOR_PATTERN.matcher(normalize(line));
 
-            if (matcher.find()) {
-                detectedFloor = parseFloor(matcher.group(1));
-                break;
+            if (!matcher.find()) {
+                continue;
             }
-        }
 
-        // The scoreboard is authoritative for the current area.
-        // No Catacombs floor means the player is no longer in a run area.
-        currentFloor = detectedFloor;
+            DungeonFloor detectedFloor = parseFloor(matcher.group(1));
+
+            if (detectedFloor != null) {
+                currentFloor = detectedFloor;
+            }
+
+            return;
+        }
     }
 
     private static void updateFloorFromText(String text) {
         Matcher matcher = FLOOR_PATTERN.matcher(text);
 
         if (matcher.find()) {
-            currentFloor = parseFloor(matcher.group(1));
+            DungeonFloor detectedFloor = parseFloor(matcher.group(1));
+
+            if (detectedFloor != null) {
+                currentFloor = detectedFloor;
+            }
         }
     }
 

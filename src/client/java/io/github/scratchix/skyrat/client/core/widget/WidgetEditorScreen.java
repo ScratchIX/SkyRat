@@ -74,6 +74,10 @@ public class WidgetEditorScreen extends Screen {
         );
 
         for (Widget widget : WidgetManager.getWidgets()) {
+            if (!widget.isEnabled()) {
+                continue;
+            }
+
             int x = WidgetManager.getX(widget);
             int y = WidgetManager.getY(widget);
 
@@ -119,6 +123,10 @@ public class WidgetEditorScreen extends Screen {
         double mouseY = event.y();
 
         for (Widget widget : WidgetManager.getWidgets()) {
+            if (!widget.isEnabled()) {
+                continue;
+            }
+
             int x = WidgetManager.getX(widget);
             int y = WidgetManager.getY(widget);
 

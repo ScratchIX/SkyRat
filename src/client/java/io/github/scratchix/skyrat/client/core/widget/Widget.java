@@ -14,8 +14,12 @@ public interface Widget {
 
     int getHeight();
 
-    default boolean isVisible() {
+    default boolean isEnabled() {
         return true;
+    }
+
+    default boolean isVisible() {
+        return isEnabled();
     }
 
     void render(
